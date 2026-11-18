@@ -5,7 +5,7 @@ This is the project record. At each milestone, append the result while the evide
 | Milestone | Status | Completion evidence |
 | --- | --- | --- |
 | M0 · Scope and repository | Documented · 2026-11-18 | Separate repository, architecture, test procedures and this log |
-| M1 · SIEM and endpoint | In progress · Workstation verified and ISO downloaded | Dashboard accessible, Windows agent active, UTC observation time and installed versions recorded |
+| M1 · SIEM and endpoint | In progress · VM hardware reviewed before first boot | Dashboard accessible, Windows agent active, UTC observation time and installed versions recorded |
 | M2 · Windows file change | Pending | One alert tied to the test file, with its rule ID and independently checked before/after hashes |
 | M3 · Network investigation and portfolio summary | Pending | TCP stream matched to the agent log, evidence of fresh alert delivery, and two short case conclusions linked from the README |
 
@@ -28,7 +28,8 @@ This is the project record. At each milestone, append the result while the evide
 
 - The About window on the Windows 11 Home 64-bit host showed VMware Workstation Pro 26H1u1, version `26.0.1.25688693`.
 - The operator confirmed the Ubuntu Server ISO was in Downloads. File Explorer showed `ubuntu-24.04.5-live-server-amd64` with a displayed size of 3.79 GB.
-- The next observation is Ubuntu booting from that ISO inside the new `SIEM-01` VM. Wazuh deployment and Windows agent enrollment are pending.
+- The operator confirmed creating `C:\VMs\SIEM-01`. Before the wizard was finished, Customize Hardware showed 8 GB of memory, four total vCPUs and one NAT network adapter. The SATA CD/DVD settings showed the Ubuntu Server image selected in Downloads and **Connect at power on** checked.
+- Next checks are the one-processor, four-core layout, the 64 GB virtual disk on the wizard summary, and the first boot into the Ubuntu installer.
 
 ## Entry format
 
