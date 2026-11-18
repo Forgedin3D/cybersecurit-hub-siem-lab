@@ -5,7 +5,7 @@ This is the project record. At each milestone, append the result while the evide
 | Milestone | Status | Completion evidence |
 | --- | --- | --- |
 | M0 · Scope and repository | Documented · 2026-11-18 | Separate repository, architecture, test procedures and this log |
-| M1 · SIEM and endpoint | In progress · host verified | Dashboard accessible, Windows agent active, UTC observation time and installed versions recorded |
+| M1 · SIEM and endpoint | In progress · Workstation installer opened | Dashboard accessible, Windows agent active, UTC observation time and installed versions recorded |
 | M2 · Windows file change | Pending | One alert tied to the test file, with its rule ID and independently checked before/after hashes |
 | M3 · Network investigation and portfolio summary | Pending | TCP stream matched to the agent log, evidence of fresh alert delivery, and two short case conclusions linked from the README |
 
@@ -21,7 +21,8 @@ This is the project record. At each milestone, append the result while the evide
 - Windows Task Manager showed an AMD Ryzen 9 9950X3D with 16 cores and 32 logical processors, virtualization enabled, and 31.1 GB of memory visible to Windows.
 - The operator selected the NVMe `C:` volume for the VM. File Explorer showed 1.17 TB free of 1.81 TB. The planned allocation is 4 vCPUs, 8 GiB RAM and a 64 GiB growable virtual disk.
 - Installer selections are VMware Workstation Pro 26H1 Update 1 for the Windows host (build `25688693`) and Ubuntu Server 24.04.5 LTS AMD64 (`ubuntu-24.04.5-live-server-amd64.iso`) for the guest. [Broadcom release reference](https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/38288) · [Ubuntu release files](https://releases.ubuntu.com/24.04.5/)
-- The host checks are complete. Workstation installation, the first guest boot and SIEM deployment still await validation on the desktop.
+- The operator reported opening the terms link and resetting browser cookies, then successfully downloading and launching the Windows installer.
+- The expected Workstation application folder is `C:\Program Files\VMware\VMware Workstation\`. The next checkpoint is the installed build number at first launch.
 
 ## Entry format
 
