@@ -42,7 +42,7 @@ This is the project record. At each milestone, append the result while the evide
 - At Guided storage configuration, the Ubuntu installer showed `/dev/sda` at `64.000G` as the selected disk. LVM was checked and LUKS encryption was unchecked when the screen was reviewed.
 - In the first storage preview, `/boot` had `2.000G` and the root filesystem `/` had `30.996G` on the ext4 logical volume `ubuntu-lv`. The installer listed another `31.000G` as free in the `ubuntu-vg` volume group. That space was still outside the root filesystem.
 - After the operator cleared the LVM checkbox, the revised preview showed two partitions on the `64.000G` virtual disk `/dev/sda`. Partition 1 was a `1.000M` BIOS GRUB spacer. Partition 2 allocated `63.997G` directly to an ext4 filesystem mounted at `/`, matching the planned root allocation.
-- The next checkpoint is the first login to the installed Ubuntu system and verification of the root mount.
+- The installer advanced to Profile configuration, where the server name was set to `siem-01`. First login after installation will verify the running hostname and the root mount.
 
 ## Entry format
 
