@@ -5,7 +5,7 @@ This is the project record. At each milestone, append the result while the evide
 | Milestone | Status | Completion evidence |
 | --- | --- | --- |
 | M0 · Scope and repository | Documented · 2026-11-18 | Separate repository, architecture, test procedures and this log |
-| M1 · SIEM and endpoint | In progress · OpenSSH selected in Ubuntu installer | Dashboard accessible, Windows agent active, UTC observation time and installed versions recorded |
+| M1 · SIEM and endpoint | In progress · awaiting first boot from the guest disk | Dashboard accessible, Windows agent active, UTC observation time and installed versions recorded |
 | M2 · Windows file change | Pending | One alert tied to the test file, with its rule ID and independently checked before/after hashes |
 | M3 · Network investigation and portfolio summary | Pending | TCP stream matched to the agent log, evidence of fresh alert delivery, and two short case conclusions linked from the README |
 
@@ -47,6 +47,7 @@ This is the project record. At each milestone, append the result while the evide
 ## 2026-11-18 · M1 · Installer SSH configuration
 
 - The operator skipped Ubuntu Pro. On the SSH screen, **Install OpenSSH server** and **Allow password authentication over SSH** were selected, and the installer listed no authorized keys.
+- On the installer reboot, the console reported a failed unmount of `/cdrom` and prompted for removal of the installation medium. The next operator action is to disconnect the virtual CD/DVD in Workstation and press Enter in the guest console.
 - The next checks are a console login to the installed system, verification of the hostname and root mount, and an SSH login from the Windows host over VMware NAT.
 
 ## Entry format
