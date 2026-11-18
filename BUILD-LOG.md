@@ -58,7 +58,8 @@ This is the project record. At each milestone, append the result while the evide
 ## 2026-11-18 · M1 · Windows capture tools
 
 - The **Choose Components** screen identified the Windows installer as Wireshark `4.6.9 x64`. Wireshark, TShark and Etwdump were selected in the screenshot. The runbook also describes optional SSH capture from the Ubuntu guest.
-- The installed Wireshark version, Ethernet and VMnet8 interface list, SSH login, Wazuh service state and Windows agent enrollment are pending verification.
+- Windows PowerShell reached the first OpenSSH host-key prompt at the guest's configured NAT address. The SSH client displayed an ED25519 fingerprint. Comparing it in the VMware console and completing the first authenticated SSH login are the next steps.
+- The installed Wireshark version, Ethernet and VMnet8 interface list, Wazuh service state and Windows agent enrollment still await verification.
 
 ## Entry format
 

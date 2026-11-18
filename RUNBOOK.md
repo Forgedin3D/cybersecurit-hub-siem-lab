@@ -16,7 +16,7 @@
 
 4. In the Ubuntu console, check `/` with `df -h /`, then run `sudo apt update && sudo apt upgrade`. If `/run/reboot-required` exists afterward, run `sudo reboot` and wait for the login prompt. Use `ip -brief -4 address show ens33` to read the current VMware NAT address. [Ubuntu package management](https://ubuntu.com/server/docs/how-to/software/package-management/)
 
-   Open Windows PowerShell and run `ssh USER@GUEST_IP`, replacing `USER` with the Ubuntu login and `GUEST_IP` with that address. At the first ED25519 host-key prompt, compare its SHA256 fingerprint with the output of `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` in the VMware console. If they match, accept the key and sign in.
+   Open Windows PowerShell and run `ssh USER@GUEST_IP`, replacing `USER` with the Ubuntu login and `GUEST_IP` with that address. Leave the first ED25519 host-key prompt open in PowerShell. In the VMware guest console, run `ssh-keygen -l -E sha256 -f /etc/ssh/ssh_host_ed25519_key.pub` to print the server fingerprint on a fresh line. Compare the entire case-sensitive `SHA256:…` value from each window, excluding the sentence-ending period in PowerShell. If they match, type `yes` in PowerShell and sign in with the Ubuntu account. If they differ, type `no` and recheck the guest address and key in the console. [OpenSSH fingerprint options](https://man.openbsd.org/ssh-keygen.1)
 
 5. In the resulting Ubuntu shell, install the Wazuh manager, indexer and dashboard together. The November 2026 quickstart uses the `4.14` installation assistant. Run the command from your Ubuntu home directory. [Wazuh Quickstart and sizing](https://documentation.wazuh.com/current/quickstart.html)
 
