@@ -36,7 +36,7 @@ This is the project record. At each milestone, append the result while the evide
 - `SIEM-01` booted the Ubuntu Server 24.04.5 installer. The operator selected English for the language and keyboard layout. The installation-type screen showed the standard Ubuntu Server option selected and the third-party driver search unchecked.
 - On the Network configuration screen, the operator observed a DHCPv4 address on the Ethernet interface `ens33` with the VM set to NAT.
 - The installer's mirror test passed for `http://us.archive.ubuntu.com/ubuntu/`. It fetched 252 kB of repository metadata, confirming that the guest could reach the package mirror over its NAT connection.
-- The next storage check is to verify the planned 64 GiB virtual disk and the space allocated to `/` before accepting the layout.
+- At Guided storage configuration, the Ubuntu installer showed `/dev/sda` at `64.000G` as the selected disk. LVM was checked and LUKS encryption was unchecked when the screen was reviewed. The next check is the size of the `/` filesystem after selecting the planned layout with LVM disabled.
 
 ## Entry format
 
