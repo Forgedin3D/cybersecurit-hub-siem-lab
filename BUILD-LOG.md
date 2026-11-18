@@ -53,7 +53,7 @@ This is the project record. At each milestone, append the result while the evide
 
 - The Ubuntu Server 24.04.5 LTS console accepted a local login. `hostnamectl --static` returned `siem-01`.
 - `df -h /` showed `/dev/sda2` mounted at `/` with `63G` total and `53G` available. This verifies that the installed system boots from the planned root partition on the virtual disk.
-- The next check is an SSH login from the Windows host to the guest over VMware NAT before installing Wazuh.
+- The first-boot banner identified kernel `6.8.0-149-generic` on `x86_64` and reported 29 available package updates. The runbook records the update and deployment commands. SSH login, Wireshark interfaces, Wazuh services and Windows agent enrollment remain to be verified.
 
 ## Entry format
 
