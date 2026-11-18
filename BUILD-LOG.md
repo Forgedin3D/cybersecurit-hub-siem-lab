@@ -5,7 +5,7 @@ This is the project record. At each milestone, append the result while the evide
 | Milestone | Status | Completion evidence |
 | --- | --- | --- |
 | M0 · Scope and repository | Documented · 2026-11-18 | Separate repository, architecture, test procedures and this log |
-| M1 · SIEM and endpoint | In progress · guest storage layout verified in installer preview | Dashboard accessible, Windows agent active, UTC observation time and installed versions recorded |
+| M1 · SIEM and endpoint | In progress · OpenSSH selected in Ubuntu installer | Dashboard accessible, Windows agent active, UTC observation time and installed versions recorded |
 | M2 · Windows file change | Pending | One alert tied to the test file, with its rule ID and independently checked before/after hashes |
 | M3 · Network investigation and portfolio summary | Pending | TCP stream matched to the agent log, evidence of fresh alert delivery, and two short case conclusions linked from the README |
 
@@ -42,7 +42,12 @@ This is the project record. At each milestone, append the result while the evide
 - At Guided storage configuration, the Ubuntu installer showed `/dev/sda` at `64.000G` as the selected disk. LVM was checked and LUKS encryption was unchecked when the screen was reviewed.
 - In the first storage preview, `/boot` had `2.000G` and the root filesystem `/` had `30.996G` on the ext4 logical volume `ubuntu-lv`. The installer listed another `31.000G` as free in the `ubuntu-vg` volume group. That space was still outside the root filesystem.
 - After the operator cleared the LVM checkbox, the revised preview showed two partitions on the `64.000G` virtual disk `/dev/sda`. Partition 1 was a `1.000M` BIOS GRUB spacer. Partition 2 allocated `63.997G` directly to an ext4 filesystem mounted at `/`, matching the planned root allocation.
-- The installer advanced to Profile configuration, where the server name was set to `siem-01`. First login after installation will verify the running hostname and the root mount.
+- The installer advanced to Profile configuration, where the server name was set to `siem-01`.
+
+## 2026-11-18 · M1 · Installer SSH configuration
+
+- The operator skipped Ubuntu Pro. On the SSH screen, **Install OpenSSH server** and **Allow password authentication over SSH** were selected, and the installer listed no authorized keys.
+- The next checks are a console login to the installed system, verification of the hostname and root mount, and an SSH login from the Windows host over VMware NAT.
 
 ## Entry format
 
