@@ -5,7 +5,7 @@ This is the project record. At each milestone, append the result while the evide
 | Milestone | Status | Completion evidence |
 | --- | --- | --- |
 | M0 · Scope and repository | Documented · 2026-11-18 | Separate repository, architecture, test procedures and this log |
-| M1 · SIEM and endpoint | In progress · VM hardware reviewed before first boot | Dashboard accessible, Windows agent active, UTC observation time and installed versions recorded |
+| M1 · SIEM and endpoint | In progress · Ubuntu installer received a DHCPv4 address | Dashboard accessible, Windows agent active, UTC observation time and installed versions recorded |
 | M2 · Windows file change | Pending | One alert tied to the test file, with its rule ID and independently checked before/after hashes |
 | M3 · Network investigation and portfolio summary | Pending | TCP stream matched to the agent log, evidence of fresh alert delivery, and two short case conclusions linked from the README |
 
@@ -29,7 +29,13 @@ This is the project record. At each milestone, append the result while the evide
 - The About window on the Windows 11 Home 64-bit host showed VMware Workstation Pro 26H1u1, version `26.0.1.25688693`.
 - The operator confirmed the Ubuntu Server ISO was in Downloads. File Explorer showed `ubuntu-24.04.5-live-server-amd64` with a displayed size of 3.79 GB.
 - The operator confirmed creating `C:\VMs\SIEM-01`. Before the wizard was finished, Customize Hardware showed 8 GB of memory, four total vCPUs and one NAT network adapter. The SATA CD/DVD settings showed the Ubuntu Server image selected in Downloads and **Connect at power on** checked.
-- Next checks are the one-processor, four-core layout, the 64 GB virtual disk on the wizard summary, and the first boot into the Ubuntu installer.
+
+## 2026-11-18 · M1 · First installer boot and guest networking
+
+- The VMware Processors pane showed one processor with four cores, for a total of four vCPUs.
+- `SIEM-01` booted the Ubuntu Server 24.04.5 installer. The operator selected English for the language and keyboard layout. The installation-type screen showed the standard Ubuntu Server option selected and the third-party driver search unchecked.
+- On the Network configuration screen, the operator observed a DHCPv4 address on the Ethernet interface `ens33` with the VM set to NAT. The archive mirror test will check whether the guest can reach the Ubuntu package repository.
+- The next storage check is to verify the planned 64 GiB virtual disk and the space allocated to `/` before accepting the layout.
 
 ## Entry format
 
