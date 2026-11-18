@@ -4,7 +4,7 @@
 
 This lab investigates two questions a security analyst can answer on a single workstation. Did a monitored Windows file change as reported? After its monitoring agent restarted, did it reconnect and deliver a fresh alert?
 
-**Status as of November 18, 2026** — The Windows host has passed the virtualization and storage checks. Workstation installation, SIEM deployment and the two investigations are pending. The [build log](BUILD-LOG.md) records milestone results as they occur.
+**Status as of November 18, 2026** — The Windows host passed the virtualization and storage checks. Workstation Pro 26H1u1 is running, and the Ubuntu Server 24.04.5 ISO is available. The next step is to boot the guest installer. The [build log](BUILD-LOG.md) records milestone results as they occur.
 
 | Component | Role in the lab |
 | --- | --- |
