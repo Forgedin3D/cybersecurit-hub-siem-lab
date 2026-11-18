@@ -1,0 +1,31 @@
+# Raw captures and Windows event logs
+*.pcap
+*.pcapng
+*.pcap.gz
+*.pcapng.gz
+*.cap
+*.etl
+*.evtx
+*.log
+
+# Unedited evidence, installer output and authentication material
+private/
+raw/
+wazuh-install-files*
+wazuh-passwords.txt
+client.keys
+*.key
+*.pem
+*.pfx
+*.p12
+.env
+.env.*
+
+# VM disks, snapshots and installers
+*.vmdk
+*.vmem
+*.vmss
+*.vmsn
+*.ova
+*.iso
+*.msi
