@@ -5,7 +5,7 @@ This is the project record. At each milestone, append the result while the evide
 | Milestone | Status | Completion evidence |
 | --- | --- | --- |
 | M0 · Scope and repository | Documented · 2026-11-18 | Separate repository, architecture, test procedures and this log |
-| M1 · SIEM and endpoint | In progress · Ubuntu archive mirror check passed | Dashboard accessible, Windows agent active, UTC observation time and installed versions recorded |
+| M1 · SIEM and endpoint | In progress · reviewing the guest disk layout | Dashboard accessible, Windows agent active, UTC observation time and installed versions recorded |
 | M2 · Windows file change | Pending | One alert tied to the test file, with its rule ID and independently checked before/after hashes |
 | M3 · Network investigation and portfolio summary | Pending | TCP stream matched to the agent log, evidence of fresh alert delivery, and two short case conclusions linked from the README |
 
@@ -36,7 +36,12 @@ This is the project record. At each milestone, append the result while the evide
 - `SIEM-01` booted the Ubuntu Server 24.04.5 installer. The operator selected English for the language and keyboard layout. The installation-type screen showed the standard Ubuntu Server option selected and the third-party driver search unchecked.
 - On the Network configuration screen, the operator observed a DHCPv4 address on the Ethernet interface `ens33` with the VM set to NAT.
 - The installer's mirror test passed for `http://us.archive.ubuntu.com/ubuntu/`. It fetched 252 kB of repository metadata, confirming that the guest could reach the package mirror over its NAT connection.
-- At Guided storage configuration, the Ubuntu installer showed `/dev/sda` at `64.000G` as the selected disk. LVM was checked and LUKS encryption was unchecked when the screen was reviewed. The next check is the size of the `/` filesystem after selecting the planned layout with LVM disabled.
+
+## 2026-11-18 · M1 · Guest storage review
+
+- At Guided storage configuration, the Ubuntu installer showed `/dev/sda` at `64.000G` as the selected disk. LVM was checked and LUKS encryption was unchecked when the screen was reviewed.
+- In the first storage preview, `/boot` had `2.000G` and the root filesystem `/` had `30.996G` on the ext4 logical volume `ubuntu-lv`. The installer listed another `31.000G` as free in the `ubuntu-vg` volume group. That space was still outside the root filesystem.
+- The planned correction is to clear the LVM checkbox in Guided storage and verify that the new preview allocates most of `/dev/sda` to an ext4 partition mounted at `/`. Confirmation of the revised layout is pending.
 
 ## Entry format
 
