@@ -5,7 +5,7 @@ This is the project record. At each milestone, append the result while the evide
 | Milestone | Status | Completion evidence |
 | --- | --- | --- |
 | M0 · Scope and repository | Documented · 2026-11-18 | Separate repository, architecture, test procedures and this log |
-| M1 · SIEM and endpoint | In progress · Wazuh services active, Windows enrollment pending | Dashboard accessible, Windows agent active, UTC observation time and installed versions recorded |
+| M1 · SIEM and endpoint | Endpoint active and capture interfaces verified · server versions and a UTC status check pending | Dashboard accessible, Windows agent active, UTC observation time and installed versions recorded |
 | M2 · Windows file change | Pending | One alert tied to the test file, with its rule ID and independently checked before/after hashes |
 | M3 · Network investigation and portfolio summary | Pending | TCP stream matched to the agent log, evidence of fresh alert delivery, and two short case conclusions linked from the README |
 
@@ -71,6 +71,18 @@ This is the project record. At each milestone, append the result while the evide
 - In a separate guest shell screenshot, `systemctl is-active wazuh-manager wazuh-indexer wazuh-dashboard` returned three `active` lines, one for each named service.
 - The operator confirmed that Wireshark and Npcap finished installing on Windows. Visibility of the wired Ethernet and VMware NAT adapters in Wireshark still needs verification.
 - The next check is to sign in to the dashboard from Windows, enroll `WIN-LAB`, and record its connection status, the installed manager and agent versions, and the UTC observation time.
+
+## 2026-11-18 · M1 · Windows agent enrollment and capture interfaces
+
+- In elevated Windows PowerShell 5.1, the operator ran the dashboard's deployment command for `wazuh-agent-4.14.10-1.msi` with the agent name `WIN-LAB`. `NET START Wazuh` reported a successful service start. `Start-Service WazuhSvc` then returned to the prompt without an error.
+- The operator opened the HTTPS dashboard from Windows after acknowledging the certificate warning on first access. The Endpoints page showed one active agent. The row contained the following fields.
+
+| Agent ID | Name | Operating system | Group | Agent version | Status |
+| --- | --- | --- | --- | --- | --- |
+| `001` | `WIN-LAB` | Windows 11 Home | `default` | `v4.14.10` | Active |
+
+- Wireshark `4.6.9` listed both `VMware Network Adapter VMnet8` and `Ethernet`. The status bar displayed `No Packets` on the welcome screen. The planned reconnect capture will use `VMnet8` and the wired DNS exercise will use `Ethernet`.
+- At the next session, record the installed Wazuh server package versions and a UTC observation of the agent's active status. The first investigation will compare a controlled file edit on Windows with its Wazuh alert.
 
 ## Entry format
 

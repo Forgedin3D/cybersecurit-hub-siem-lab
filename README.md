@@ -4,7 +4,7 @@
 
 This lab investigates two questions a security analyst can answer on a single workstation. Did a monitored Windows file change as reported? After its monitoring agent restarted, did it reconnect and deliver a fresh alert?
 
-**Status as of November 18, 2026** — The Windows host passed the virtualization and storage checks. Ubuntu Server 24.04.5 LTS is installed in `SIEM-01` under Workstation Pro 26H1u1. First console login confirmed the hostname `siem-01` and a `63G` root filesystem on `/dev/sda2` with `53G` available. The next check is SSH access from the Windows host before installing Wazuh. The [build log](BUILD-LOG.md) records milestone results as they occur.
+**Status as of November 18, 2026** — The Wazuh manager, indexer and dashboard are running on `SIEM-01`, an Ubuntu Server 24.04.5 LTS VM. The dashboard shows one active Windows 11 endpoint, `WIN-LAB`, running agent `v4.14.10`. Wireshark `4.6.9` lists both `VMnet8` and the wired Ethernet adapter on Windows. The first investigation will verify a file-change alert against hashes calculated on the endpoint. [Build log](BUILD-LOG.md)
 
 | Component | Role in the lab |
 | --- | --- |
