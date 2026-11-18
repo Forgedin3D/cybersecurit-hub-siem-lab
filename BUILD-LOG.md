@@ -58,8 +58,12 @@ This is the project record. At each milestone, append the result while the evide
 ## 2026-11-18 · M1 · Windows capture tools
 
 - The **Choose Components** screen identified the Windows installer as Wireshark `4.6.9 x64`. Wireshark, TShark and Etwdump were selected in the screenshot. The runbook also describes optional SSH capture from the Ubuntu guest.
-- Windows PowerShell reached the first OpenSSH host-key prompt at the guest's configured NAT address. The SSH client displayed an ED25519 fingerprint. Comparing it in the VMware console and completing the first authenticated SSH login are the next steps.
-- The installed Wireshark version, Ethernet and VMnet8 interface list, Wazuh service state and Windows agent enrollment still await verification.
+- The Windows installer then launched the bundled Npcap `1.88` setup. Its options screen initially showed all three boxes unchecked. The final driver selections and capture interface list await verification.
+
+## 2026-11-18 · M1 · First SSH host-key verification
+
+- The operator confirmed the ED25519 fingerprint from the Ubuntu VM console matched the value shown by the Windows SSH client. After the operator accepted it, the client reported that the host key had been saved. It then reported `Connection aborted` on port 22 and returned to PowerShell before displaying a password prompt.
+- The next check is an authenticated SSH retry. If the problem recurs, the Ubuntu SSH service journal can provide evidence of the cause. Wazuh service state and Windows agent enrollment are still pending.
 
 ## Entry format
 
