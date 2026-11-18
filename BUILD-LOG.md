@@ -5,7 +5,7 @@ This is the project record. At each milestone, append the result while the evide
 | Milestone | Status | Completion evidence |
 | --- | --- | --- |
 | M0 · Scope and repository | Documented · 2026-11-18 | Separate repository, architecture, test procedures and this log |
-| M1 · SIEM and endpoint | Pending | Dashboard accessible, Windows agent active, UTC observation time and installed versions recorded |
+| M1 · SIEM and endpoint | In progress · host verified | Dashboard accessible, Windows agent active, UTC observation time and installed versions recorded |
 | M2 · Windows file change | Pending | One alert tied to the test file, with its rule ID and independently checked before/after hashes |
 | M3 · Network investigation and portfolio summary | Pending | TCP stream matched to the agent log, evidence of fresh alert delivery, and two short case conclusions linked from the README |
 
@@ -15,6 +15,13 @@ This is the project record. At each milestone, append the result while the evide
 - Selected Wireshark on the host so an analyst can choose the VMware interface for agent traffic or the wired interface for a DNS lookup.
 - The first release covers two investigations. The repository starts private. Raw captures, host identifiers and installation credentials stay on the lab PC. Sanitized observations can support a later portfolio release.
 - Completed the architecture and [runbook](RUNBOOK.md). Next observation is the desktop's virtualization status and available SSD space. Software versions and measurements will come from the deployed systems.
+
+## 2026-11-18 · M1 · Windows host readiness
+
+- Windows Task Manager showed an AMD Ryzen 9 9950X3D with 16 cores and 32 logical processors, virtualization enabled, and 31.1 GB of memory visible to Windows.
+- The operator selected the NVMe `C:` volume for the VM. File Explorer showed 1.17 TB free of 1.81 TB. The planned allocation is 4 vCPUs, 8 GiB RAM and a 64 GiB growable virtual disk.
+- Installer selections are VMware Workstation Pro 26H1 Update 1 for the Windows host (build `25688693`) and Ubuntu Server 24.04.5 LTS AMD64 (`ubuntu-24.04.5-live-server-amd64.iso`) for the guest. [Broadcom release reference](https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/38288) · [Ubuntu release files](https://releases.ubuntu.com/24.04.5/)
+- The host checks are complete. Workstation installation, the first guest boot and SIEM deployment still await validation on the desktop.
 
 ## Entry format
 

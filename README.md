@@ -4,7 +4,7 @@
 
 This lab investigates two questions a security analyst can answer on a single workstation. Did a monitored Windows file change as reported? After its monitoring agent restarted, did it reconnect and deliver a fresh alert?
 
-**Status as of November 18, 2026** — Scope and test procedures are committed. Deployment and observations on the Windows PC are pending. The [build log](BUILD-LOG.md) records milestone results as they occur.
+**Status as of November 18, 2026** — The Windows host has passed the virtualization and storage checks. Workstation installation, SIEM deployment and the two investigations are pending. The [build log](BUILD-LOG.md) records milestone results as they occur.
 
 | Component | Role in the lab |
 | --- | --- |
