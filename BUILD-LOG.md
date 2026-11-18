@@ -5,7 +5,7 @@ This is the project record. At each milestone, append the result while the evide
 | Milestone | Status | Completion evidence |
 | --- | --- | --- |
 | M0 · Scope and repository | Documented · 2026-11-18 | Separate repository, architecture, test procedures and this log |
-| M1 · SIEM and endpoint | In progress · Ubuntu installer received a DHCPv4 address | Dashboard accessible, Windows agent active, UTC observation time and installed versions recorded |
+| M1 · SIEM and endpoint | In progress · Ubuntu archive mirror check passed | Dashboard accessible, Windows agent active, UTC observation time and installed versions recorded |
 | M2 · Windows file change | Pending | One alert tied to the test file, with its rule ID and independently checked before/after hashes |
 | M3 · Network investigation and portfolio summary | Pending | TCP stream matched to the agent log, evidence of fresh alert delivery, and two short case conclusions linked from the README |
 
@@ -34,7 +34,8 @@ This is the project record. At each milestone, append the result while the evide
 
 - The VMware Processors pane showed one processor with four cores, for a total of four vCPUs.
 - `SIEM-01` booted the Ubuntu Server 24.04.5 installer. The operator selected English for the language and keyboard layout. The installation-type screen showed the standard Ubuntu Server option selected and the third-party driver search unchecked.
-- On the Network configuration screen, the operator observed a DHCPv4 address on the Ethernet interface `ens33` with the VM set to NAT. The archive mirror test will check whether the guest can reach the Ubuntu package repository.
+- On the Network configuration screen, the operator observed a DHCPv4 address on the Ethernet interface `ens33` with the VM set to NAT.
+- The installer's mirror test passed for `http://us.archive.ubuntu.com/ubuntu/`. It fetched 252 kB of repository metadata, confirming that the guest could reach the package mirror over its NAT connection.
 - The next storage check is to verify the planned 64 GiB virtual disk and the space allocated to `/` before accepting the layout.
 
 ## Entry format
