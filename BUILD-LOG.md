@@ -5,7 +5,7 @@ This is the project record. At each milestone, append the result while the evide
 | Milestone | Status | Completion evidence |
 | --- | --- | --- |
 | M0 · Scope and repository | Documented · 2026-11-18 | Separate repository, architecture, test procedures and this log |
-| M1 · SIEM and endpoint | In progress · Ubuntu first boot and root filesystem verified | Dashboard accessible, Windows agent active, UTC observation time and installed versions recorded |
+| M1 · SIEM and endpoint | In progress · Wazuh services active, Windows enrollment pending | Dashboard accessible, Windows agent active, UTC observation time and installed versions recorded |
 | M2 · Windows file change | Pending | One alert tied to the test file, with its rule ID and independently checked before/after hashes |
 | M3 · Network investigation and portfolio summary | Pending | TCP stream matched to the agent log, evidence of fresh alert delivery, and two short case conclusions linked from the README |
 
@@ -64,6 +64,13 @@ This is the project record. At each milestone, append the result while the evide
 
 - The operator confirmed the ED25519 fingerprint from the Ubuntu VM console matched the value shown by the Windows SSH client. After the operator accepted it, the client reported that the host key had been saved. It then reported `Connection aborted` on port 22 and returned to PowerShell before displaying a password prompt.
 - The next check is an authenticated SSH retry. If the problem recurs, the Ubuntu SSH service journal can provide evidence of the cause. Wazuh service state and Windows agent enrollment are still pending.
+
+## 2026-11-18 · M1 · SSH retry and Wazuh service checks
+
+- A second SSH connection from Windows PowerShell reached the shell on `siem-01` after password authentication. The Ubuntu 24.04.5 LTS login banner displayed `2026-11-18 18:16:43 UTC` and reported zero immediately available package updates.
+- In a separate guest shell screenshot, `systemctl is-active wazuh-manager wazuh-indexer wazuh-dashboard` returned three `active` lines, one for each named service.
+- The operator confirmed that Wireshark and Npcap finished installing on Windows. Visibility of the wired Ethernet and VMware NAT adapters in Wireshark still needs verification.
+- The next check is to sign in to the dashboard from Windows, enroll `WIN-LAB`, and record its connection status, the installed manager and agent versions, and the UTC observation time.
 
 ## Entry format
 
