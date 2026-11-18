@@ -53,7 +53,12 @@ This is the project record. At each milestone, append the result while the evide
 
 - The Ubuntu Server 24.04.5 LTS console accepted a local login. `hostnamectl --static` returned `siem-01`.
 - `df -h /` showed `/dev/sda2` mounted at `/` with `63G` total and `53G` available. This verifies that the installed system boots from the planned root partition on the virtual disk.
-- The first-boot banner identified kernel `6.8.0-149-generic` on `x86_64` and reported 29 available package updates. The runbook records the update and deployment commands. SSH login, Wireshark interfaces, Wazuh services and Windows agent enrollment remain to be verified.
+- The first-boot banner identified kernel `6.8.0-149-generic` on `x86_64` and reported 29 available package updates. The runbook records the update and deployment commands.
+
+## 2026-11-18 · M1 · Windows capture tools
+
+- The **Choose Components** screen identified the Windows installer as Wireshark `4.6.9 x64`. Wireshark, TShark and Etwdump were selected in the screenshot. The runbook also describes optional SSH capture from the Ubuntu guest.
+- The installed Wireshark version, Ethernet and VMnet8 interface list, SSH login, Wazuh service state and Windows agent enrollment are pending verification.
 
 ## Entry format
 
