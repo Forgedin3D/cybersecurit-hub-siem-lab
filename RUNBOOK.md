@@ -33,7 +33,17 @@
 
    Verify **WIN-LAB → Active** in **Agents management → Summary**. The default Windows sources include the Security, System and Application event channels. If the dashboard opens but the agent cannot enroll or connect, use `Test-NetConnection` from Windows to check TCP 1515 (enrollment) and TCP 1514 (agent traffic) on the guest address. [Agent status](https://documentation.wazuh.com/current/user-manual/agent/agent-management/agent-connection.html) · [Windows event sources](https://documentation.wazuh.com/current/user-manual/capabilities/log-data-collection/configuration.html) · [Wazuh port reference](https://documentation.wazuh.com/current/getting-started/architecture.html)
 
-To finish **M1**, record the real versions, connection state and UTC time. Keep raw logs and credentials on the PC. If enrollment is blocked, enter the first failed check and its result.
+To finish **M1**, record the installed versions and a UTC observation of the agent's connection state. In the Ubuntu SSH session, run the following commands. `001` is the ID assigned to `WIN-LAB` in this installation. Use the ID from the dashboard if repeating the exercise with a different agent.
+
+```bash
+date -u '+%Y-%m-%d %H:%M:%S UTC'
+dpkg-query -W wazuh-manager wazuh-indexer wazuh-dashboard
+systemctl is-active wazuh-manager wazuh-indexer wazuh-dashboard
+sudo /var/ossec/bin/agent_control -i 001 |
+  grep -E '^[[:space:]]*(Agent ID|Agent Name|Status|Client version|Last keep alive):'
+```
+
+The three service states appear in the order requested. The agent details show whether the manager sees `WIN-LAB` as `Active` and when the agent last checked in. Record the actual output in the build log. Keep raw logs and credentials on the PC. If a check fails, record its result. [Wazuh agent status command](https://documentation.wazuh.com/current/user-manual/reference/tools/agent-control.html)
 
 ## Session 2 · Investigate a controlled Windows file change
 
