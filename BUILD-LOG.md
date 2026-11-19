@@ -5,8 +5,8 @@ This is the project record. At each milestone, append the result while the evide
 | Milestone | Status | Completion evidence |
 | --- | --- | --- |
 | M0 · Scope and repository | Documented · 2026-11-18 | Separate repository, architecture, test procedures and this log |
-| M1 · SIEM and endpoint | Endpoint active and capture interfaces verified · server versions and a UTC status check pending | Dashboard accessible, Windows agent active, UTC observation time and installed versions recorded |
-| M2 · Windows file change | Pending | One alert tied to the test file, with its rule ID and independently checked before/after hashes |
+| M1 · SIEM and endpoint | Verified · 2026-11-19 | Dashboard accessible, Windows agent active, UTC observation time and installed versions recorded |
+| M2 · Windows file change | In progress · test directory confirmed | One alert tied to the test file, with its rule ID and independently checked before/after hashes |
 | M3 · Network investigation and portfolio summary | Pending | TCP stream matched to the agent log, evidence of fresh alert delivery, and two short case conclusions linked from the README |
 
 ## 2026-11-18 · M0 · Project kickoff
@@ -83,6 +83,22 @@ This is the project record. At each milestone, append the result while the evide
 
 - Wireshark `4.6.9` listed both `VMware Network Adapter VMnet8` and `Ethernet`. The status bar displayed `No Packets` on the welcome screen. The planned reconnect capture will use `VMnet8` and the wired DNS exercise will use `Ethernet`.
 - At the next session, record the installed Wazuh server package versions and a UTC observation of the agent's active status. The first investigation will compare a controlled file edit on Windows with its Wazuh alert.
+
+## 2026-11-19 · M1 · SIEM deployment verified
+
+The UTC clock on `siem-01` read `2026-11-19 14:45:14 UTC` at the start of the SSH checks. `dpkg-query` reported the installed packages below, and `systemctl is-active` returned `active` for each service.
+
+| Ubuntu package | Installed version | Service state |
+| --- | --- | --- |
+| `wazuh-manager` | `4.14.10-1` | `active` |
+| `wazuh-indexer` | `4.14.10-1` | `active` |
+| `wazuh-dashboard` | `4.14.10-1` | `active` |
+
+The manager's `agent_control -i 001` output identified `WIN-LAB`, status `Active`, client `Wazuh v4.14.10`. Its last keepalive was `1795099515` (`2026-11-19 14:45:15 UTC`). This confirms the manager saw the enrolled endpoint during the check and completes the deployment milestone.
+
+## 2026-11-19 · M2 · Windows test directory
+
+Elevated Windows PowerShell returned `C:\CyberSecuritLab\Watched` as the directory's `FullName`. The next step is to enable real-time file integrity monitoring on this path before creating the test file. The first file-change alert and its independent SHA-256 comparison are pending.
 
 ## Entry format
 

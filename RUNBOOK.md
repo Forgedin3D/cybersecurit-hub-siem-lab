@@ -49,7 +49,7 @@ The three service states appear in the order requested. The agent details show w
 
 Does Wazuh identify the file that changed and report the same content hashes as Windows?
 
-1. In elevated Windows PowerShell, create the lab folder with `New-Item -ItemType Directory -Force -Path 'C:\CyberSecuritLab\Watched'`. In `C:\Program Files (x86)\ossec-agent\ossec.conf`, add the following line inside the existing enabled `<syscheck>` section. Leave the other monitored paths in place. Restart the agent with `Restart-Service WazuhSvc` in elevated PowerShell and allow its initial scan to finish. [File integrity monitoring](https://documentation.wazuh.com/current/proof-of-concept-guide/poc-file-integrity-monitoring.html)
+1. In elevated Windows PowerShell, create the lab folder with `New-Item -ItemType Directory -Force -Path 'C:\CyberSecuritLab\Watched'`. In `C:\Program Files (x86)\ossec-agent\ossec.conf`, add the following line inside the existing enabled `<syscheck>` section. Leave the other monitored paths in place. Restart the agent with `Restart-Service WazuhSvc` in elevated PowerShell and allow its initial scan to finish. [File integrity monitoring](https://documentation.wazuh.com/current/user-manual/capabilities/file-integrity/basic-settings.html)
 
    ```xml
    <directories check_all="yes" realtime="yes">C:\CyberSecuritLab\Watched</directories>
