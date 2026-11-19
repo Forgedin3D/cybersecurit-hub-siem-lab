@@ -7,7 +7,7 @@ This is the project record. At each milestone, append the result while the evide
 | M0 · Scope and repository | Documented · 2026-11-18 | Separate repository, architecture, test procedures and this log |
 | M1 · SIEM and endpoint | Verified · 2026-11-19 | Dashboard accessible, Windows agent active, UTC observation time and installed versions recorded |
 | M2 · Windows file change | Verified · 2026-11-19 | Rule `550` reported the authorized edit. Both alert SHA-256 values matched PowerShell. [Case note](cases/01-windows-file-integrity.md) |
-| M3 · Network investigation and portfolio summary | In progress · TCP 1514 traffic observed on VMnet8 | TCP stream matched to the agent log, evidence of fresh alert delivery, and two short case conclusions linked from the README |
+| M3 · Network investigation and portfolio summary | In progress · agent reconnect and fresh alert verified, packet handshake pending | TCP stream matched to the agent log, evidence of fresh alert delivery, and two short case conclusions linked from the README |
 
 ## 2026-11-18 · M0 · Project kickoff
 
@@ -159,6 +159,21 @@ The next investigation will correlate a controlled agent restart with a TCP hand
 A Windows capture on `VMware Network Adapter VMnet8` showed traffic in both directions between `WIN-LAB` and `SIEM-01`. Frame `23` went from the Windows client’s temporary port `53634` to the manager’s TCP port `1514`. Frame `24` returned from `1514` to `53634`. Both carried data with `PSH, ACK` set.
 
 These frames establish that the adapter can see the existing connection. The next capture will start before the controlled restart to record the new handshake, the agent’s reconnection log entry and delivery of a fresh file alert. [Capture and display filter instructions](RUNBOOK.md#session-3--investigate-a-monitoring-agent-reconnect)
+
+## 2026-11-19 · M3 · Agent reconnect and fresh alert
+
+With Wireshark recording on `VMnet8`, the operator recorded a UTC time in Windows PowerShell, restarted `WazuhSvc` once and created a new file after real-time monitoring resumed.
+
+| Source | Observation on November 19 |
+| --- | --- |
+| PowerShell | Pre-restart time `19:04:04.6262196Z`. The service restart command followed this timestamp. |
+| Windows agent log | At `12:04:24` Phoenix time (`19:04:24Z`), message `4102` confirmed a connection to `SIEM-01` over TCP `1514`. At `12:04:35` (`19:04:35Z`), message `6012` reported that real-time file integrity monitoring had started. |
+| Windows file | `New-Item` created `C:\CyberSecuritLab\Watched\reconnect-20261119-120456.txt` with a size of 13 bytes. |
+| Wazuh dashboard | `WIN-LAB` (`001`) reported that exact path as `added` in `realtime` mode under rule `554`, level `5`. The event showed 13 bytes. |
+
+The unique filename and size link the local write to the dashboard alert and confirm fresh event delivery after reconnection. The dashboard displayed `12:04:20.221` for the alert and `12:04:56.000` for the file’s last write. The alert time appears about 36 seconds earlier, so delivery latency remains undetermined.
+
+The operator stopped the capture and opened Wireshark’s Save dialog. The remaining packet evidence is the new stream’s SYN, SYN/ACK and ACK frame numbers and times.
 
 ## Entry format
 
