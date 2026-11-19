@@ -98,7 +98,7 @@ The manager's `agent_control -i 001` output identified `WIN-LAB`, status `Active
 
 ## 2026-11-19 · M2 · Windows test directory
 
-Elevated Windows PowerShell returned `C:\CyberSecuritLab\Watched` as the directory's `FullName`. The next step is to enable real-time file integrity monitoring on this path before creating the test file. The first file-change alert and its independent SHA-256 comparison are pending.
+Elevated Windows PowerShell returned `C:\CyberSecuritLab\Watched` as the directory's `FullName`. The operator's Notepad screenshot showed the lab path as a `<directories>` entry directly inside `<syscheck>`, immediately above `<disabled>no</disabled>`, with `check_all="yes"` and `realtime="yes"`. The next observation is the agent log after saving and restarting the service. The first file-change alert and its independent SHA-256 comparison are pending.
 
 ## Entry format
 

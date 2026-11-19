@@ -49,11 +49,28 @@ The three service states appear in the order requested. The agent details show w
 
 Does Wazuh identify the file that changed and report the same content hashes as Windows?
 
-1. In elevated Windows PowerShell, create the lab folder with `New-Item -ItemType Directory -Force -Path 'C:\CyberSecuritLab\Watched'`. In `C:\Program Files (x86)\ossec-agent\ossec.conf`, add the following line inside the existing enabled `<syscheck>` section. Leave the other monitored paths in place. Restart the agent with `Restart-Service WazuhSvc` in elevated PowerShell and allow its initial scan to finish. [File integrity monitoring](https://documentation.wazuh.com/current/user-manual/capabilities/file-integrity/basic-settings.html)
+1. In elevated Windows PowerShell, create the lab folder with `New-Item -ItemType Directory -Force -Path 'C:\CyberSecuritLab\Watched'`. In `C:\Program Files (x86)\ossec-agent\ossec.conf`, add the following line inside the existing enabled `<syscheck>` section. This entry can sit directly above `<disabled>no</disabled>` in the same section as the other monitored paths. [File integrity monitoring](https://documentation.wazuh.com/current/user-manual/capabilities/file-integrity/basic-settings.html)
 
    ```xml
    <directories check_all="yes" realtime="yes">C:\CyberSecuritLab\Watched</directories>
    ```
+
+   Save `ossec.conf`. In the local **Administrator Windows PowerShell** window on `WIN-LAB`, restart the agent and check for `Running`.
+
+   ```powershell
+   Restart-Service -Name WazuhSvc
+   Get-Service -Name WazuhSvc
+   ```
+
+   Read the matching entries in the Windows agent log.
+
+   ```powershell
+   $agentLog = 'C:\Program Files (x86)\ossec-agent\ossec.log'
+   Select-String -Path $agentLog -SimpleMatch -Pattern 'CyberSecuritLab\Watched','(6009)','(6012)' |
+       Select-Object -Last 8 -ExpandProperty Line
+   ```
+
+   Use the timestamps from this restart. Look for the `Monitoring path` entry for `C:\CyberSecuritLab\Watched` with the `realtime` option, followed by the end of the initial scan `(6009)` and the start of real-time monitoring `(6012)`. If the scan is still running, repeat the log check before creating the sample. [Windows agent log location](https://documentation.wazuh.com/current/user-manual/agent/agent-enrollment/troubleshooting.html)
 
 2. In PowerShell on Windows, create a disposable file and record its first hash. Each run uses a new name.
 
