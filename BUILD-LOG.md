@@ -6,7 +6,7 @@ This is the project record. At each milestone, append the result while the evide
 | --- | --- | --- |
 | M0 · Scope and repository | Documented · 2026-11-18 | Separate repository, architecture, test procedures and this log |
 | M1 · SIEM and endpoint | Verified · 2026-11-19 | Dashboard accessible, Windows agent active, UTC observation time and installed versions recorded |
-| M2 · Windows file change | In progress · creation alert and local baseline hash verified | One alert tied to the test file, with its rule ID and independently checked before/after hashes |
+| M2 · Windows file change | In progress · creation and edit detected, current file hash verified, alert hash comparison pending | One alert tied to the test file, with its rule ID and independently checked before/after hashes |
 | M3 · Network investigation and portfolio summary | Pending | TCP stream matched to the agent log, evidence of fresh alert delivery, and two short case conclusions linked from the README |
 
 ## 2026-11-18 · M0 · Project kickoff
@@ -129,6 +129,22 @@ On `WIN-LAB`, PowerShell generated the run ID `3a84367d` and wrote one ASCII lin
 Recomputing SHA-256 over the ASCII bytes `revision=1\r\n` reproduced the PowerShell digest. The agent and path tie the dashboard alert to the authorized creation. If the dashboard used Phoenix time (UTC−07:00), its displayed event time falls about 11.75 seconds before the Windows creation timestamp. The timing difference is unresolved, so delivery latency remains unmeasured.
 
 The controlled edit is next. Compare `syscheck.sha256_before` on the modified alert with the baseline above, and `syscheck.sha256_after` with a new PowerShell hash from the same path.
+
+## 2026-11-19 · M2 · Controlled Windows file edit
+
+On `WIN-LAB` (agent `001`), `Add-Content` appended `revision=2` to `C:\CyberSecuritLab\Watched\policy-3a84367d.txt`. The file now held two ASCII lines. The endpoint dashboard showed the earlier `added` event and a new `modified` event for that same path.
+
+| Observation | Recorded value |
+| --- | --- |
+| Windows last write in UTC | `2026-11-19T15:46:59.9419058Z` |
+| PowerShell SHA-256 after the edit | `D39E26B39E22CBEC9DEB54210C23033EF7673ED1B4BDE7B2EE102E06BC86B79A` |
+| Wazuh file inventory after the edit | 24 bytes, SHA-256 `d39e26b39e22cbec9deb54210c23033ef7673ed1b4bde7b2ee102e06bc86b79a` |
+| Wazuh inventory last modified, as displayed | `2026-11-19 08:46:59.000` |
+| Wazuh modified alert, as displayed | `2026-11-19 08:46:46.230` · rule `550` · level `7` · “Integrity checksum changed.” |
+
+The 24 bytes in `revision=1\r\nrevision=2\r\n` reproduced the SHA-256 shown by both PowerShell and Wazuh inventory. The operator's append accounts for the content change. If the dashboard used Phoenix time (UTC−07:00), the modified alert appears about 13.71 seconds before Windows' last-write time. Delivery latency remains unmeasured.
+
+The remaining check is to expand the `08:46:46.230` modified event and compare its `syscheck.sha256_before` and `syscheck.sha256_after` with the two PowerShell digests. The screenshots show the current inventory digest and the event list.
 
 ## Entry format
 

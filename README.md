@@ -4,7 +4,7 @@
 
 This lab investigates two questions a security analyst can answer on a single workstation. Did a monitored Windows file change as reported? After its monitoring agent restarted, did it reconnect and deliver a fresh alert?
 
-**Status as of November 19, 2026** — The deployment checks passed. On `SIEM-01`, the Wazuh manager, indexer and dashboard each reported Ubuntu package version `4.14.10-1` and an active service. The manager saw Windows agent `WIN-LAB` (`001`, `v4.14.10`) check in at `14:45:15 UTC`. Wireshark `4.6.9` lists both `VMnet8` and Ethernet. Wazuh recorded the creation of the Windows test file as rule `554`, level `5`. PowerShell supplied the baseline SHA-256. The controlled edit and before-and-after hash comparison are next. [Build log](BUILD-LOG.md)
+**Status as of November 19, 2026** — The deployment checks passed. On `SIEM-01`, the Wazuh manager, indexer and dashboard each reported Ubuntu package version `4.14.10-1` and an active service. The manager saw Windows agent `WIN-LAB` (`001`, `v4.14.10`) check in at `14:45:15 UTC`. Wireshark `4.6.9` lists both `VMnet8` and Ethernet. Wazuh recorded the Windows test file’s creation (rule `554`, level `5`) and its controlled edit (rule `550`, level `7`). The edited file’s SHA-256 matched in PowerShell and Wazuh inventory. The remaining file-integrity check is to compare both hashes in the modified alert with the Windows values. [Build log](BUILD-LOG.md)
 
 | Component | Role in the lab |
 | --- | --- |
