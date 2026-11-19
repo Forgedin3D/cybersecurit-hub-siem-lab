@@ -7,7 +7,7 @@ This is the project record. At each milestone, append the result while the evide
 | M0 · Scope and repository | Documented · 2026-11-18 | Separate repository, architecture, test procedures and this log |
 | M1 · SIEM and endpoint | Verified · 2026-11-19 | Dashboard accessible, Windows agent active, UTC observation time and installed versions recorded |
 | M2 · Windows file change | Verified · 2026-11-19 | Rule `550` reported the authorized edit. Both alert SHA-256 values matched PowerShell. [Case note](cases/01-windows-file-integrity.md) |
-| M3 · Network investigation and portfolio summary | In progress · agent reconnect and fresh alert verified, packet handshake pending | TCP stream matched to the agent log, evidence of fresh alert delivery, and two short case conclusions linked from the README |
+| M3 · Network investigation and portfolio summary | Verified · 2026-11-19 | Stream `1`, frames `113`–`115`, agent message `4102` and fresh file alert `554`. Both cases are linked from the README. [Reconnect case](cases/02-agent-reconnection.md) |
 
 ## 2026-11-18 · M0 · Project kickoff
 
@@ -174,6 +174,14 @@ With Wireshark recording on `VMnet8`, the operator recorded a UTC time in Window
 The unique filename and size link the local write to the dashboard alert and confirm fresh event delivery after reconnection. The dashboard displayed `12:04:20.221` for the alert and `12:04:56.000` for the file’s last write. The alert time appears about 36 seconds earlier, so delivery latency remains undetermined.
 
 The operator stopped the capture and opened Wireshark’s Save dialog. The remaining packet evidence is the new stream’s SYN, SYN/ACK and ACK frame numbers and times.
+
+## 2026-11-19 · M3 · TCP handshake verified
+
+The operator saved `wazuh-reconnect-20261119-120456.pcapng` in `C:\CyberSecuritLab`, one level above `Watched`. The matching test marker remained in the watched directory. On `VMnet8`, following the opening SYN isolated TCP stream `1` between the Windows agent’s new client port `51998` and the manager’s port `1514`.
+
+Frame `113` was the SYN at `261.745224700` seconds from capture start. Frame `114` was the SYN/ACK at `261.745415300` seconds, and frame `115` completed the handshake with an ACK at `261.745613000` seconds. The measured SYN-to-final-ACK interval was `0.3883 ms`.
+
+The three packets, the logged connection to the manager and the fresh `reconnect-20261119-120456.txt` alert verify recovery following the controlled restart. Both investigations are now documented. The separate wired Ethernet DNS exercise is still available in the runbook. [Agent reconnection case](cases/02-agent-reconnection.md)
 
 ## Entry format
 
