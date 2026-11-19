@@ -6,7 +6,7 @@ This is the project record. At each milestone, append the result while the evide
 | --- | --- | --- |
 | M0 · Scope and repository | Documented · 2026-11-18 | Separate repository, architecture, test procedures and this log |
 | M1 · SIEM and endpoint | Verified · 2026-11-19 | Dashboard accessible, Windows agent active, UTC observation time and installed versions recorded |
-| M2 · Windows file change | In progress · real-time monitoring verified on WIN-LAB | One alert tied to the test file, with its rule ID and independently checked before/after hashes |
+| M2 · Windows file change | In progress · creation alert and local baseline hash verified | One alert tied to the test file, with its rule ID and independently checked before/after hashes |
 | M3 · Network investigation and portfolio summary | Pending | TCP stream matched to the agent log, evidence of fresh alert delivery, and two short case conclusions linked from the README |
 
 ## 2026-11-18 · M0 · Project kickoff
@@ -111,6 +111,24 @@ The operator restarted `WazuhSvc` and reported that `Get-Service` returned `Runn
 | `08:09:44` | `6012` | Real-time file integrity monitoring started. |
 
 On the first paste of the log query, the variable assignment appeared after a pipe and PowerShell returned `ExpressionsMustBeFirstInPipeline`. Typing the query in order returned the entries above. The next observation is the creation alert for a new sample and the independent SHA-256 of its first contents.
+
+## 2026-11-19 · M2 · File creation baseline
+
+On `WIN-LAB`, PowerShell generated the run ID `3a84367d` and wrote one ASCII line, `revision=1`, to a new file in the monitored directory. The operator recorded the file's UTC creation time and SHA-256. Both the dashboard's Events table and the endpoint's recent events showed the same file addition.
+
+| Evidence | Observed value |
+| --- | --- |
+| Windows file | `C:\CyberSecuritLab\Watched\policy-3a84367d.txt` |
+| Windows creation time | `2026-11-19T15:29:35.5017477Z` |
+| PowerShell SHA-256 before the edit | `D6B3708B0FC20638C19988464564709A63F7B0CBB9C5DE660B7126C96BF97D58` |
+| Wazuh endpoint | `WIN-LAB` (agent `001`), active |
+| Wazuh path and event | `c:\cybersecuritlab\watched\policy-3a84367d.txt`, `added` |
+| Wazuh alert | Rule `554`, level `5`, “File added to the system.” |
+| Dashboard event time as displayed | `2026-11-19 08:29:23.756` |
+
+Recomputing SHA-256 over the ASCII bytes `revision=1\r\n` reproduced the PowerShell digest. The agent and path tie the dashboard alert to the authorized creation. If the dashboard used Phoenix time (UTC−07:00), its displayed event time falls about 11.75 seconds before the Windows creation timestamp. The timing difference is unresolved, so delivery latency remains unmeasured.
+
+The controlled edit is next. Compare `syscheck.sha256_before` on the modified alert with the baseline above, and `syscheck.sha256_after` with a new PowerShell hash from the same path.
 
 ## Entry format
 
