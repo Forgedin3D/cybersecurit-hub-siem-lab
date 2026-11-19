@@ -6,7 +6,7 @@ This is the project record. At each milestone, append the result while the evide
 | --- | --- | --- |
 | M0 · Scope and repository | Documented · 2026-11-18 | Separate repository, architecture, test procedures and this log |
 | M1 · SIEM and endpoint | Verified · 2026-11-19 | Dashboard accessible, Windows agent active, UTC observation time and installed versions recorded |
-| M2 · Windows file change | In progress · creation and edit detected, current file hash verified, alert hash comparison pending | One alert tied to the test file, with its rule ID and independently checked before/after hashes |
+| M2 · Windows file change | Verified · 2026-11-19 | Rule `550` reported the authorized edit. Both alert SHA-256 values matched PowerShell. [Case note](cases/01-windows-file-integrity.md) |
 | M3 · Network investigation and portfolio summary | Pending | TCP stream matched to the agent log, evidence of fresh alert delivery, and two short case conclusions linked from the README |
 
 ## 2026-11-18 · M0 · Project kickoff
@@ -145,6 +145,14 @@ On `WIN-LAB` (agent `001`), `Add-Content` appended `revision=2` to `C:\CyberSecu
 The 24 bytes in `revision=1\r\nrevision=2\r\n` reproduced the SHA-256 shown by both PowerShell and Wazuh inventory. The operator's append accounts for the content change. If the dashboard used Phoenix time (UTC−07:00), the modified alert appears about 13.71 seconds before Windows' last-write time. Delivery latency remains unmeasured.
 
 The remaining check is to expand the `08:46:46.230` modified event and compare its `syscheck.sha256_before` and `syscheck.sha256_after` with the two PowerShell digests. The screenshots show the current inventory digest and the event list.
+
+## 2026-11-19 · M2 · File integrity alert verified
+
+The expanded rule `550` alert identified `WIN-LAB` (`001`), the exact test path and real-time monitoring. Its `syscheck.sha256_before` matched the PowerShell baseline, and its `syscheck.sha256_after` matched the PowerShell hash taken after the append. The alert recorded the size increasing from 12 to 24 bytes. The operator’s `revision=2` append accounts for the change. M2 is closed as a verified, authorized lab edit.
+
+The Unix file modification times in the alert confirm that the dashboard displayed those fields at UTC−07:00. The alert time and the Windows last-write time differ by about 13.71 seconds. The case note preserves both timestamps and both SHA-256 values. [Windows file integrity case](cases/01-windows-file-integrity.md)
+
+The next investigation will correlate a controlled agent restart with a TCP handshake, a Windows agent log entry and a fresh file alert.
 
 ## Entry format
 
