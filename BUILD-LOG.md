@@ -7,7 +7,7 @@ This is the project record. At each milestone, append the result while the evide
 | M0 · Scope and repository | Documented · 2026-11-18 | Separate repository, architecture, test procedures and this log |
 | M1 · SIEM and endpoint | Verified · 2026-11-19 | Dashboard accessible, Windows agent active, UTC observation time and installed versions recorded |
 | M2 · Windows file change | Verified · 2026-11-19 | Rule `550` reported the authorized edit. Both alert SHA-256 values matched PowerShell. [Case note](cases/01-windows-file-integrity.md) |
-| M3 · Network investigation and portfolio summary | Pending | TCP stream matched to the agent log, evidence of fresh alert delivery, and two short case conclusions linked from the README |
+| M3 · Network investigation and portfolio summary | In progress · TCP 1514 traffic observed on VMnet8 | TCP stream matched to the agent log, evidence of fresh alert delivery, and two short case conclusions linked from the README |
 
 ## 2026-11-18 · M0 · Project kickoff
 
@@ -153,6 +153,12 @@ The expanded rule `550` alert identified `WIN-LAB` (`001`), the exact test path 
 The Unix file modification times in the alert confirm that the dashboard displayed those fields at UTC−07:00. The alert time and the Windows last-write time differ by about 13.71 seconds. The case note preserves both timestamps and both SHA-256 values. [Windows file integrity case](cases/01-windows-file-integrity.md)
 
 The next investigation will correlate a controlled agent restart with a TCP handshake, a Windows agent log entry and a fresh file alert.
+
+## 2026-11-19 · M3 · Existing agent connection on VMnet8
+
+A Windows capture on `VMware Network Adapter VMnet8` showed traffic in both directions between `WIN-LAB` and `SIEM-01`. Frame `23` went from the Windows client’s temporary port `53634` to the manager’s TCP port `1514`. Frame `24` returned from `1514` to `53634`. Both carried data with `PSH, ACK` set.
+
+These frames establish that the adapter can see the existing connection. The next capture will start before the controlled restart to record the new handshake, the agent’s reconnection log entry and delivery of a fresh file alert. [Capture and display filter instructions](RUNBOOK.md#session-3--investigate-a-monitoring-agent-reconnect)
 
 ## Entry format
 
