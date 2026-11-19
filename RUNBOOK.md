@@ -72,22 +72,22 @@ Does Wazuh identify the file that changed and report the same content hashes as 
 
    Use the timestamps from this restart. Look for the `Monitoring path` entry for `C:\CyberSecuritLab\Watched` with the `realtime` option, followed by the end of the initial scan `(6009)` and the start of real-time monitoring `(6012)`. If the scan is still running, repeat the log check before creating the sample. [Windows agent log location](https://documentation.wazuh.com/current/user-manual/agent/agent-enrollment/troubleshooting.html)
 
-2. In PowerShell on Windows, create a disposable file and record its first hash. Each run uses a new name.
+2. In the same local Windows PowerShell session, enter the lines in order, one at a time, to create a uniquely named sample. Record its UTC creation time from the file metadata and the full SHA-256 of its first contents. [PowerShell file hashing](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-filehash?view=powershell-5.1)
 
    ```powershell
    $runId = [guid]::NewGuid().ToString('N').Substring(0, 8)
    $sample = "C:\CyberSecuritLab\Watched\policy-$runId.txt"
    Set-Content -LiteralPath $sample -Value 'revision=1' -Encoding ascii
-   [DateTimeOffset]::UtcNow.ToString('o')
-   Get-FileHash -LiteralPath $sample -Algorithm SHA256
+   (Get-Item -LiteralPath $sample).CreationTimeUtc.ToString('o')
+   Get-FileHash -LiteralPath $sample -Algorithm SHA256 | Format-List Path, Hash
    ```
 
-3. In the dashboard's File Integrity Monitoring events, filter to `WIN-LAB` and the unique sample filename. Once its creation is visible, run the next block in the same PowerShell session.
+3. In **Endpoint security → File Integrity Monitoring → Events**, filter to agent `WIN-LAB` and find the `added` event with the sample's filename in `syscheck.path`. Record the event time and rule ID. Once this evidence is captured, use the same PowerShell window to edit the file. Record its UTC last-write time and new hash. [Wazuh dashboard events](https://documentation.wazuh.com/current/user-manual/capabilities/file-integrity/advanced-settings.html)
 
    ```powershell
    Add-Content -LiteralPath $sample -Value 'revision=2' -Encoding ascii
-   [DateTimeOffset]::UtcNow.ToString('o')
-   Get-FileHash -LiteralPath $sample -Algorithm SHA256
+   (Get-Item -LiteralPath $sample).LastWriteTimeUtc.ToString('o')
+   Get-FileHash -LiteralPath $sample -Algorithm SHA256 | Format-List Path, Hash
    ```
 
 4. Open the **modified** event for that exact filename. Compare its `syscheck.sha256_before` and `syscheck.sha256_after` with the two local values, ignoring letter case. Record the actual rule ID, agent, time, hash comparison and disposition. If an event is missing, check the agent's status, watched path, initial scan and dashboard time range, then retest with a fresh file.

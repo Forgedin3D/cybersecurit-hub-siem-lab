@@ -6,7 +6,7 @@ This is the project record. At each milestone, append the result while the evide
 | --- | --- | --- |
 | M0 · Scope and repository | Documented · 2026-11-18 | Separate repository, architecture, test procedures and this log |
 | M1 · SIEM and endpoint | Verified · 2026-11-19 | Dashboard accessible, Windows agent active, UTC observation time and installed versions recorded |
-| M2 · Windows file change | In progress · test directory confirmed | One alert tied to the test file, with its rule ID and independently checked before/after hashes |
+| M2 · Windows file change | In progress · real-time monitoring verified on WIN-LAB | One alert tied to the test file, with its rule ID and independently checked before/after hashes |
 | M3 · Network investigation and portfolio summary | Pending | TCP stream matched to the agent log, evidence of fresh alert delivery, and two short case conclusions linked from the README |
 
 ## 2026-11-18 · M0 · Project kickoff
@@ -99,6 +99,18 @@ The manager's `agent_control -i 001` output identified `WIN-LAB`, status `Active
 ## 2026-11-19 · M2 · Windows test directory
 
 Elevated Windows PowerShell returned `C:\CyberSecuritLab\Watched` as the directory's `FullName`. The operator's Notepad screenshot showed the lab path as a `<directories>` entry directly inside `<syscheck>`, immediately above `<disabled>no</disabled>`, with `check_all="yes"` and `realtime="yes"`. The next observation is the agent log after saving and restarting the service. The first file-change alert and its independent SHA-256 comparison are pending.
+
+## 2026-11-19 · M2 · Real-time monitoring on WIN-LAB
+
+The operator restarted `WazuhSvc` and reported that `Get-Service` returned `Running`. Three entries in the Windows agent log verified the monitoring configuration. Times are as displayed by the endpoint.
+
+| Windows log time | Message | Observation |
+| --- | --- | --- |
+| `08:09:37` | `6003` | The agent loaded `c:\cybersecuritlab\watched` with `hash_sha256` and `realtime` among its options. |
+| `08:09:44` | `6009` | The file integrity monitoring scan finished. |
+| `08:09:44` | `6012` | Real-time file integrity monitoring started. |
+
+On the first paste of the log query, the variable assignment appeared after a pipe and PowerShell returned `ExpressionsMustBeFirstInPipeline`. Typing the query in order returned the entries above. The next observation is the creation alert for a new sample and the independent SHA-256 of its first contents.
 
 ## Entry format
 
