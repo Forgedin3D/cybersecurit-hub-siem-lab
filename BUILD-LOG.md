@@ -8,6 +8,7 @@ This is the project record. At each milestone, append the result while the evide
 | M1 · SIEM and endpoint | Verified · 2026-11-19 | Dashboard accessible, Windows agent active, UTC observation time and installed versions recorded |
 | M2 · Windows file change | Verified · 2026-11-19 | Rule `550` reported the authorized edit. Both alert SHA-256 values matched PowerShell. [Case note](cases/01-windows-file-integrity.md) |
 | M3 · Network investigation and portfolio summary | Verified · 2026-11-19 | Stream `1`, frames `113`–`115`, agent message `4102` and fresh file alert `554`. Both cases are linked from the README. [Reconnect case](cases/02-agent-reconnection.md) |
+| M3 follow-up · Wired Ethernet DNS | Verified · 2026-11-23 | Frames `49` and `50` matched by transaction ID `0x0002`. Both returned IPv4 addresses matched `nslookup`. |
 
 ## 2026-11-18 · M0 · Project kickoff
 
@@ -182,6 +183,19 @@ The operator saved `wazuh-reconnect-20261119-120456.pcapng` in `C:\CyberSecuritL
 Frame `113` was the SYN at `261.745224700` seconds from capture start. Frame `114` was the SYN/ACK at `261.745415300` seconds, and frame `115` completed the handshake with an ACK at `261.745613000` seconds. The measured SYN-to-final-ACK interval was `0.3883 ms`.
 
 The three packets, the logged connection to the manager and the fresh `reconnect-20261119-120456.txt` alert verify recovery following the controlled restart. Both investigations are now documented. The separate wired Ethernet DNS exercise is still available in the runbook. [Agent reconnection case](cases/02-agent-reconnection.md)
+
+## 2026-11-23 · M3 · Wired Ethernet DNS lookup
+
+`WIN-LAB` used its configured Ethernet DNS resolver for `nslookup -type=A example.com. $resolver`. Wireshark captured on the physical Ethernet adapter with `port 53 and host <resolver-IP>`. The display filter `dns.qry.name == "example.com"` isolated the lookup.
+
+| Frame | Seconds from capture start | UDP direction | Observation |
+| --- | --- | --- | --- |
+| `49` | `36.203921200` | `WIN-LAB:64843` → `resolver:53` | A query for `example.com`, transaction ID `0x0002`. |
+| `50` | `36.216545900` | `resolver:53` → `WIN-LAB:64843` | Same transaction ID. Response flags `0x8180`, reply code `0` (`NOERROR`), two A records. |
+
+The reply arrived **12.6247 ms** after the query. Its two IPv4 addresses, `104.20.23.154` and `172.66.147.243`, matched the non-authoritative answer printed by `nslookup`. DNS resolution succeeded for this hostname during the test.
+
+Windows Explorer listed `dns-example` as a 12 KB Wireshark capture alongside `Watched` and the earlier reconnect capture.
 
 ## Entry format
 
