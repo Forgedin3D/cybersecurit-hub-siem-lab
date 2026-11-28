@@ -10,7 +10,7 @@ This is the project record. At each milestone, append the result while the evide
 | M3 · Network investigation and portfolio summary | Verified · 2026-11-19 | Stream `1`, frames `113`–`115`, agent message `4102` and fresh file alert `554`. Both cases are linked from the README. [Reconnect case](cases/02-agent-reconnection.md) |
 | M3 follow-up · Wired Ethernet DNS | Verified · 2026-11-23 | Frames `49` and `50` matched by transaction ID `0x0002`. Both returned IPv4 addresses matched `nslookup`. [Case note](cases/03-wired-dns.md) |
 | M3 follow-up · DNS to HTTPS | Verified · 2026-11-28 | DNS frames `800–801`, TCP handshake `1041–1043`, TLS 1.3 in frame `1046` and HTTP `200` at the client. [Case note](cases/04-dns-to-https.md) |
-| Case 05 · Windows sign-in investigation | Alert observed · 2026-11-28 | Windows Security record `1607331` and one Wazuh rule `60122` alert for the test filter. Matching the record number in the individual alert is pending. [Observation](#2026-11-28--windows-sign-in-alert-observed) |
+| Case 05 · Windows sign-in investigation | Verified · 2026-11-28 | Windows Security record `1607331` matched the Wazuh alert for agent `001`. The target was an unused account and the alert reported substatus `0xC0000064`. [Case note](cases/05-windows-failed-sign-in.md) |
 
 ## 2026-11-18 · M0 · Project kickoff
 
@@ -237,7 +237,15 @@ The Windows operator ran one controlled local sign-in attempt on `WIN-LAB` with 
 | Wazuh Threat Hunting dashboard | The 30-minute filter on agent `001`, Windows event `4625` and target `SIEMLab-NoUser` showed one authentication failure. |
 | Wazuh Threat hunting report, page 4 | Rule `60122`, “Logon Failure - Unknown user or bad password”, level `5`, count `1`. |
 
-The observed alert is consistent with the controlled sign-in. The dashboard request inspector shows query statistics, and the PDF summarizes the matching alerts. To finish the comparison, open the matching row in **Threat Hunting → Events**, read `data.win.system.eventRecordID` and compare it with `1607331`. Capture the observed `data.win.eventdata.logonType`, `status` and `subStatus` in that same row. [Lab procedure](RUNBOOK.md#investigate-one-failed-windows-sign-in)
+The observed alert is consistent with the controlled sign-in. The dashboard request inspector shows query statistics, and the PDF summarizes the matching alerts. At this stage, the record number, logon type and failure codes from the individual Wazuh alert were still pending. [Lab procedure](RUNBOOK.md#investigate-one-failed-windows-sign-in)
+
+## 2026-11-28 · Failed Windows sign-in verified
+
+In **Threat Hunting → Events → Document Details**, the Wazuh alert for `WIN-LAB` (`001`) carried Windows Security event `4625`, target `SIEMLab-NoUser` and `data.win.system.eventRecordID` `1607331`. PowerShell returned the same record number for the same target on that workstation. The Windows event time was `2026-11-28T17:29:14.1507109Z`. The alert timestamp was `2026-11-28T17:29:20.036Z`.
+
+The event recorded an interactive logon attempt (type `2`) with source `::1`. Windows reported status `0xC000006D` and substatus `0xC0000064`, identifying a nonexistent account. Wazuh rule `60122`, level `5`, matched once in the filtered view. The operator’s one deliberate attempt accounts for the alert.
+
+[Verified case note](cases/05-windows-failed-sign-in.md)
 
 ## Entry format
 
