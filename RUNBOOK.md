@@ -114,24 +114,21 @@ To finish **M3**, write a timeline with UTC, source, frame or alert ID, and inte
 
 **Question.** Can Windows establish TCP and TLS with one IPv4 address from a fresh DNS answer and obtain an HTTP response for `example.com`? This is a controlled direct-address test. Supplying the IP with `--resolve` preserves the hostname for TLS certificate verification and the HTTP request.
 
-1. In Wireshark on Windows, single-click **Ethernet**. In the **capture filter** beside the interface list, enter `port 53 or tcp port 443`. Double-click **Ethernet** to start a short capture.
-2. At the local Windows PowerShell prompt, enter each line separately. Read one IPv4 address under the `example.com` answer.
+1. In Wireshark, select **Ethernet**. Enter `ip and (port 53 or tcp port 443)` in the **capture filter** beside the interface list and start the capture. This selects IPv4 for both parts of the test.
+2. Paste the following single command into **local Windows PowerShell**. It asks the first IPv4 resolver configured on Ethernet for the A records. Read the addresses under the `example.com` answer.
 
    ```powershell
-   $resolver = (Get-DnsClientServerAddress -InterfaceAlias 'Ethernet' -AddressFamily IPv4).ServerAddresses | Select-Object -First 1
-   nslookup -type=A example.com. $resolver
+   nslookup -type=A example.com. ((Get-DnsClientServerAddress -InterfaceAlias 'Ethernet' -AddressFamily IPv4).ServerAddresses | Select-Object -First 1)
    ```
 
-3. Run the following lines one at a time. At the prompt from `Read-Host`, enter the IPv4 address you just read. A new `curl.exe` process uses HTTP/1.1 over TCP and reports the HTTP status, peer IP and a display filter for its connection.
+3. Paste the curl command into the same window. The example uses `172.66.147.243`, one address returned on November 28. If it is absent from the fresh answer, replace just that numeric IP in the `--resolve` argument with one the resolver returned. The last argument is the URL. The command prints the HTTP status, peer IP and a Wireshark display filter.
 
    ```powershell
-   $siteIP = Read-Host 'IPv4 address returned for example.com'
-   $format = 'HTTP %{http_code}\nPeer %{remote_ip}\nDisplay filter: ip.addr == %{remote_ip} && tcp.port == %{local_port} && tcp.port == 443\n'
-   curl.exe -4 --http1.1 --resolve "example.com:443:$siteIP" --max-time 20 -sS -o NUL -w $format https://example.com/
+   curl.exe -4 --http1.1 --resolve 'example.com:443:172.66.147.243' --max-time 20 -sS -o NUL -w 'HTTP %{http_code}\nPeer %{remote_ip}\nDisplay filter: ip.addr == %{remote_ip} && tcp.port == %{local_port} && tcp.port == 443\n' https://example.com/
    ```
 
-4. Stop the capture when curl finishes. Save it alongside the earlier captures as `C:\CyberSecuritLab\dns-https-01.pcapng`. Use a new filename on later runs.
-5. In the top **display-filter bar**, first use `dns.qry.name == "example.com"` to record the query and response frames. Compare the chosen address with the peer IP curl printed. Then paste the expression after `Display filter:` from curl into the same bar.
+4. Stop the capture. In **Save Capture File As**, enter a new name such as `C:\CyberSecuritLab\dns-https-02.pcapng`.
+5. First use `dns.qry.name == "example.com"` in the top **display-filter bar** to record the query and reply frames. If curl printed a peer IP and a valid local port, paste the expression following `Display filter:` into that bar. Confirm the peer IP matches the chosen DNS answer before recording the HTTPS frames.
 
 | Observation | Where to find it |
 | --- | --- |

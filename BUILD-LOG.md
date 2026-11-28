@@ -201,6 +201,20 @@ Windows Explorer listed `dns-example` as a 12 KB Wireshark capture alongside `Wa
 
 The README now links a third case note for the November 23 wired DNS test. The case records the two captured frames, the elapsed time and the matching Windows lookup. The [DNS-to-HTTPS procedure](RUNBOOK.md#follow-a-dns-answer-through-https) describes the next test. Verifying HTTPS will require the Windows capture and curl result from that run.
 
+## 2026-11-28 · HTTPS retry after a curl argument error
+
+Both Ethernet captures contained a successful IPv4 lookup for `example.com`. All three replies below had transaction ID `0x0002`, reply code `0` and A records `172.66.147.243` and `104.20.23.154`. The Windows `nslookup` output agreed.
+
+| Local capture label | DNS query → reply frames | Elapsed at the workstation |
+| --- | --- | ---: |
+| `port 443` | 230 → 231 | 10.5968 ms |
+| `port 443` | 1179 → 1180 | 13.0507 ms |
+| `Maybe right` | 492 → 493 | 14.5611 ms |
+
+The PowerShell transcript showed the lines in reverse execution order, with curl first and the variable assignments later. Its `--resolve` argument contained a repeated host and port plus a URL where a numeric IP belonged. At the later interactive prompt the operator entered a hostname. Curl returned error `49`, status `000`, a blank peer and local port `-1`. Both captures had zero TCP packets involving port 443 and either returned IPv4 address.
+
+Frame 615 in `Maybe right` was an IPv6 SYN/ACK from port 443. The Client Hello carried in frames 617–618 named the resolver’s DNS-over-HTTPS hostname. Together the address family and TLS server name identify a separate connection. The [revised procedure](RUNBOOK.md#follow-a-dns-answer-through-https) uses two independent commands and a literal numeric address. TCP, TLS and the HTTP response for `example.com` still await a successful retry.
+
 ## Entry format
 
 Copy these lines under a new dated milestone heading. Use UTC for event and packet times so evidence from both systems can be compared.
