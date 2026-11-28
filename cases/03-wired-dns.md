@@ -20,3 +20,5 @@ The resolver returned `104.20.23.154` and `172.66.147.243`. Windows printed both
 DNS resolution worked for this hostname, workstation and resolver during the test. If the user still reported that the site failed to load, the next observation would be the workstation’s connection to one of the returned addresses on TCP 443, followed by the TLS handshake and HTTP result.
 
 [Dated DNS observations](../BUILD-LOG.md#2026-11-23--m3--wired-ethernet-dns-lookup)
+
+[Follow-up investigation with the HTTPS capture](04-dns-to-https.md)

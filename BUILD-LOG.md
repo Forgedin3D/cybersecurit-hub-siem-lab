@@ -9,6 +9,7 @@ This is the project record. At each milestone, append the result while the evide
 | M2 · Windows file change | Verified · 2026-11-19 | Rule `550` reported the authorized edit. Both alert SHA-256 values matched PowerShell. [Case note](cases/01-windows-file-integrity.md) |
 | M3 · Network investigation and portfolio summary | Verified · 2026-11-19 | Stream `1`, frames `113`–`115`, agent message `4102` and fresh file alert `554`. Both cases are linked from the README. [Reconnect case](cases/02-agent-reconnection.md) |
 | M3 follow-up · Wired Ethernet DNS | Verified · 2026-11-23 | Frames `49` and `50` matched by transaction ID `0x0002`. Both returned IPv4 addresses matched `nslookup`. [Case note](cases/03-wired-dns.md) |
+| M3 follow-up · DNS to HTTPS | Verified · 2026-11-28 | DNS frames `800–801`, TCP handshake `1041–1043`, TLS 1.3 in frame `1046` and HTTP `200` at the client. [Case note](cases/04-dns-to-https.md) |
 
 ## 2026-11-18 · M0 · Project kickoff
 
@@ -214,6 +215,12 @@ Both Ethernet captures contained a successful IPv4 lookup for `example.com`. All
 The PowerShell transcript showed the lines in reverse execution order, with curl first and the variable assignments later. Its `--resolve` argument contained a repeated host and port plus a URL where a numeric IP belonged. At the later interactive prompt the operator entered a hostname. Curl returned error `49`, status `000`, a blank peer and local port `-1`. Both captures had zero TCP packets involving port 443 and either returned IPv4 address.
 
 Frame 615 in `Maybe right` was an IPv6 SYN/ACK from port 443. The Client Hello carried in frames 617–618 named the resolver’s DNS-over-HTTPS hostname. Together the address family and TLS server name identify a separate connection. The [revised procedure](RUNBOOK.md#follow-a-dns-answer-through-https) uses two independent commands and a literal numeric address. TCP, TLS and the HTTP response for `example.com` still await a successful retry.
+
+## 2026-11-28 · DNS-to-HTTPS retry verified
+
+The Windows operator ran the lookup first and passed the returned IPv4 address `172.66.147.243` to curl’s `--resolve` option. Frames `800` and `801` show the query and successful answer for `example.com` (12.9329 ms). Both A records matched Windows `nslookup`.
+
+Curl printed peer `172.66.147.243` and local TCP port `54762`. Its display filter selected 21 of 1,199 packets in the saved Ethernet capture. Frames `1041–1043` established the TCP connection to port `443`. Frame `1044` named `example.com` in the Client Hello, and frame `1046` selected TLS 1.3. Curl reported HTTP `200`. This completes the retry recorded above. [DNS-to-HTTPS case](cases/04-dns-to-https.md)
 
 ## Entry format
 
