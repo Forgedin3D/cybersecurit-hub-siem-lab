@@ -10,7 +10,7 @@ This is the project record. At each milestone, append the result while the evide
 | M3 · Network investigation and portfolio summary | Verified · 2026-11-19 | Stream `1`, frames `113`–`115`, agent message `4102` and fresh file alert `554`. Both cases are linked from the README. [Reconnect case](cases/02-agent-reconnection.md) |
 | M3 follow-up · Wired Ethernet DNS | Verified · 2026-11-23 | Frames `49` and `50` matched by transaction ID `0x0002`. Both returned IPv4 addresses matched `nslookup`. [Case note](cases/03-wired-dns.md) |
 | M3 follow-up · DNS to HTTPS | Verified · 2026-11-28 | DNS frames `800–801`, TCP handshake `1041–1043`, TLS 1.3 in frame `1046` and HTTP `200` at the client. [Case note](cases/04-dns-to-https.md) |
-| Case 05 · Windows sign-in investigation | Planned · 2026-11-28 | Match Windows Security event `4625` and its record ID to an alert on agent `001`. [Lab procedure](RUNBOOK.md#investigate-one-failed-windows-sign-in) |
+| Case 05 · Windows sign-in investigation | Alert observed · 2026-11-28 | Windows Security record `1607331` and one Wazuh rule `60122` alert for the test filter. Matching the record number in the individual alert is pending. [Observation](#2026-11-28--windows-sign-in-alert-observed) |
 
 ## 2026-11-18 · M0 · Project kickoff
 
@@ -225,7 +225,19 @@ Curl printed peer `172.66.147.243` and local TCP port `54762`. Its display filte
 
 ## 2026-11-28 · Windows sign-in investigation queued
 
-The [lab procedure](RUNBOOK.md#investigate-one-failed-windows-sign-in) is ready. Verification requires a fresh `4625` for an unused local test name and a Wazuh alert with the same Security event record number on `WIN-LAB`. No endpoint result has been recorded for this case.
+The [lab procedure](RUNBOOK.md#investigate-one-failed-windows-sign-in) is ready. Verification requires a fresh `4625` for an unused local test name and a Wazuh alert with the same Security event record number on `WIN-LAB`. At this planning stage, the endpoint test was pending.
+
+## 2026-11-28 · Windows sign-in alert observed
+
+The Windows operator ran one controlled local sign-in attempt on `WIN-LAB` with the unused name `SIEMLab-NoUser`. Logon auditing already showed `Success and Failure`. The local user check returned `False`, and `runas.exe` returned error `1326`.
+
+| Evidence source | Observation |
+| --- | --- |
+| Windows Security log | The query for event `4625` and target `SIEMLab-NoUser` returned record `1607331`, created November 28 at `10:29:14` Phoenix time (`17:29:14Z`). |
+| Wazuh Threat Hunting dashboard | The 30-minute filter on agent `001`, Windows event `4625` and target `SIEMLab-NoUser` showed one authentication failure. |
+| Wazuh Threat hunting report, page 4 | Rule `60122`, “Logon Failure - Unknown user or bad password”, level `5`, count `1`. |
+
+The observed alert is consistent with the controlled sign-in. The dashboard request inspector shows query statistics, and the PDF summarizes the matching alerts. To finish the comparison, open the matching row in **Threat Hunting → Events**, read `data.win.system.eventRecordID` and compare it with `1607331`. Capture the observed `data.win.eventdata.logonType`, `status` and `subStatus` in that same row. [Lab procedure](RUNBOOK.md#investigate-one-failed-windows-sign-in)
 
 ## Entry format
 
