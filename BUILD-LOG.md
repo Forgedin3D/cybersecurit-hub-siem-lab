@@ -10,6 +10,7 @@ This is the project record. At each milestone, append the result while the evide
 | M3 · Network investigation and portfolio summary | Verified · 2026-11-19 | Stream `1`, frames `113`–`115`, agent message `4102` and fresh file alert `554`. Both cases are linked from the README. [Reconnect case](cases/02-agent-reconnection.md) |
 | M3 follow-up · Wired Ethernet DNS | Verified · 2026-11-23 | Frames `49` and `50` matched by transaction ID `0x0002`. Both returned IPv4 addresses matched `nslookup`. [Case note](cases/03-wired-dns.md) |
 | M3 follow-up · DNS to HTTPS | Verified · 2026-11-28 | DNS frames `800–801`, TCP handshake `1041–1043`, TLS 1.3 in frame `1046` and HTTP `200` at the client. [Case note](cases/04-dns-to-https.md) |
+| Case 05 · Windows sign-in investigation | Planned · 2026-11-28 | Match Windows Security event `4625` and its record ID to an alert on agent `001`. [Lab procedure](RUNBOOK.md#investigate-one-failed-windows-sign-in) |
 
 ## 2026-11-18 · M0 · Project kickoff
 
@@ -222,6 +223,10 @@ The Windows operator ran the lookup first and passed the returned IPv4 address `
 
 Curl printed peer `172.66.147.243` and local TCP port `54762`. Its display filter selected 21 of 1,199 packets in the saved Ethernet capture. Frames `1041–1043` established the TCP connection to port `443`. Frame `1044` named `example.com` in the Client Hello, and frame `1046` selected TLS 1.3. Curl reported HTTP `200`. This completes the retry recorded above. [DNS-to-HTTPS case](cases/04-dns-to-https.md)
 
+## 2026-11-28 · Windows sign-in investigation queued
+
+The [lab procedure](RUNBOOK.md#investigate-one-failed-windows-sign-in) is ready. Verification requires a fresh `4625` for an unused local test name and a Wazuh alert with the same Security event record number on `WIN-LAB`. No endpoint result has been recorded for this case.
+
 ## Entry format
 
 Copy these lines under a new dated milestone heading. Use UTC for event and packet times so evidence from both systems can be compared.
@@ -231,4 +236,4 @@ Copy these lines under a new dated milestone heading. Use UTC for event and pack
 - **Evidence** — Link a sanitized note, table or image. Use roles such as `WIN-LAB` and `SIEM-01` for device names.
 - **Conclusion and next action** — Record the analyst's disposition, what remains uncertain and the next check.
 
-When working from a local clone, stage the named milestone files, review `git diff --cached`, commit the result and run `git push origin main`. The commit history provides the revision for each entry.
+Commit milestone evidence to the private portfolio draft branch and update its review pull request. Before publication, review the verified case notes, links and PDF together and sanitize any identifying material in the proposed public changes and their history. The owner decides when to make the project public.

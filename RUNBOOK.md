@@ -141,6 +141,58 @@ If curl reports `000`, keep its accompanying error and identify the last stage v
 
 [curl command reference](https://curl.se/docs/manpage.html) · [Wireshark TLS fields](https://www.wireshark.org/docs/dfref/t/tls.html)
 
+## Investigate one failed Windows sign-in
+
+**Case 05 objective.** Generate one known failed local sign-in on `WIN-LAB` and determine whether the Wazuh manager receives the same Windows Security event. Use the local 64-bit **Administrator: Windows PowerShell** window on the Windows 11 host, with `SIEM-01` running and agent `001` active. The dashboard in the Windows browser is the second evidence source.
+
+### Generate one local audit event
+
+1. Check the effective Logon audit policy. The setting for `Logon` should include `Failure`.
+
+   ```powershell
+   auditpol.exe /get /subcategory:"Logon"
+   ```
+
+   If failure auditing is off, record the original setting. To enable failed-logon auditing on the lab workstation, run the command below and repeat the check above. Record the policy change in the case notes if used.
+
+   ```powershell
+   auditpol.exe /set /subcategory:"Logon" /failure:enable
+   ```
+
+2. Check that the test name is unused. The expected result is `False`. If it returns `True`, choose another unused test name and substitute it in the remaining commands and dashboard filter.
+
+   ```powershell
+   (Get-LocalUser).Name -contains 'SIEMLab-NoUser'
+   ```
+
+3. Run the command below once. At its password prompt, type a made-up password once and press Enter. The prompt hides the characters. A logon failure such as `1326` is the intended result.
+
+   ```powershell
+   runas.exe /noprofile "/user:$env:COMPUTERNAME\SIEMLab-NoUser" whoami.exe
+   ```
+
+### Match the Windows record to Wazuh
+
+1. In the same local PowerShell window, read the newest Security event `4625` for the test name. Check that its time matches the attempt just made and record its `RecordId`.
+
+   ```powershell
+   Get-WinEvent -LogName Security -FilterXPath "*[System[EventID=4625] and EventData[Data[@Name='TargetUserName']='SIEMLab-NoUser']]" -MaxEvents 1 | Format-List TimeCreated,Id,RecordId
+   ```
+
+2. In the Wazuh dashboard, open **Threat Hunting → Events** for `WIN-LAB`. Choose **Last 30 minutes** and apply the following display query in the **DQL** search bar.
+
+   ```text
+   agent.id:"001" AND data.win.system.eventID:"4625" AND data.win.eventdata.targetUserName:"SIEMLab-NoUser"
+   ```
+
+3. Expand the matching row. Compare the Windows `RecordId` with `data.win.system.eventRecordID` from the `Security` channel on agent `001`. Read `data.win.eventdata.targetUserName`, `logonType`, `status` and `subStatus` from the event. Save the Wazuh `rule.id` and `rule.level` as displayed. The Windows event ID describes the event type, and the record ID identifies this instance in the workstation’s Security log.
+
+4. Write a one-sentence disposition explaining which tested action caused the alert and which fields establish the match. If Windows reports an unknown user, `0xC0000064` may appear in `status` or `subStatus`. Record the actual values the host emitted.
+
+If the local query is empty, check the `Logon` audit result, the command’s error and the target name in Event Viewer → Windows Logs → Security at the test time. If the local record exists and the dashboard is empty, refresh **Events** with a wider time window. Start with the agent ID and Windows event ID filters and inspect the target account and record number. Then check agent status and Security channel collection if the record still does not appear. The handoff for review is the occurrence time, both record IDs, the target alias, logon type, failure code and Wazuh rule details.
+
+[Microsoft event 4625](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4625) · [Wazuh Windows event channel collection](https://documentation.wazuh.com/current/user-manual/capabilities/log-data-collection/configuration.html)
+
 ## Evidence for GitHub
 
 Put raw PCAPs, event-log exports, unedited screenshots, agent keys and installer archives outside the checkout, or in the ignored `private/` directory. Use real observations in the case notes with device aliases. Manually transcribe the few relevant fields or redact a copy of a screenshot before adding it. Commit the case note and [build log](BUILD-LOG.md) in the same milestone update.
