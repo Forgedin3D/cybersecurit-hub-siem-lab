@@ -8,7 +8,7 @@ This is the project record. At each milestone, append the result while the evide
 | M1 · SIEM and endpoint | Verified · 2026-11-19 | Dashboard accessible, Windows agent active, UTC observation time and installed versions recorded |
 | M2 · Windows file change | Verified · 2026-11-19 | Rule `550` reported the authorized edit. Both alert SHA-256 values matched PowerShell. [Case note](cases/01-windows-file-integrity.md) |
 | M3 · Network investigation and portfolio summary | Verified · 2026-11-19 | Stream `1`, frames `113`–`115`, agent message `4102` and fresh file alert `554`. Both cases are linked from the README. [Reconnect case](cases/02-agent-reconnection.md) |
-| M3 follow-up · Wired Ethernet DNS | Verified · 2026-11-23 | Frames `49` and `50` matched by transaction ID `0x0002`. Both returned IPv4 addresses matched `nslookup`. |
+| M3 follow-up · Wired Ethernet DNS | Verified · 2026-11-23 | Frames `49` and `50` matched by transaction ID `0x0002`. Both returned IPv4 addresses matched `nslookup`. [Case note](cases/03-wired-dns.md) |
 
 ## 2026-11-18 · M0 · Project kickoff
 
@@ -196,6 +196,10 @@ The three packets, the logged connection to the manager and the fresh `reconnect
 The reply arrived **12.6247 ms** after the query. Its two IPv4 addresses, `104.20.23.154` and `172.66.147.243`, matched the non-authoritative answer printed by `nslookup`. DNS resolution succeeded for this hostname during the test.
 
 Windows Explorer listed `dns-example` as a 12 KB Wireshark capture alongside `Watched` and the earlier reconnect capture.
+
+## 2026-11-28 · Portfolio case notes and HTTPS procedure
+
+The README now links a third case note for the November 23 wired DNS test. The case records the two captured frames, the elapsed time and the matching Windows lookup. The [DNS-to-HTTPS procedure](RUNBOOK.md#follow-a-dns-answer-through-https) describes the next test. Verifying HTTPS will require the Windows capture and curl result from that run.
 
 ## Entry format
 

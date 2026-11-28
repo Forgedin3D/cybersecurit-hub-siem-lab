@@ -110,6 +110,40 @@ After a controlled service restart, when does the network connection return and 
 
 To finish **M3**, write a timeline with UTC, source, frame or alert ID, and interpretation. Record the result of the wired exercise if run. Link the two case conclusions from the README. Save a short statement of what the evidence establishes and where the capture was taken.
 
+## Follow a DNS answer through HTTPS
+
+**Question.** Can Windows establish TCP and TLS with one IPv4 address from a fresh DNS answer and obtain an HTTP response for `example.com`? This is a controlled direct-address test. Supplying the IP with `--resolve` preserves the hostname for TLS certificate verification and the HTTP request.
+
+1. In Wireshark on Windows, single-click **Ethernet**. In the **capture filter** beside the interface list, enter `port 53 or tcp port 443`. Double-click **Ethernet** to start a short capture.
+2. At the local Windows PowerShell prompt, enter each line separately. Read one IPv4 address under the `example.com` answer.
+
+   ```powershell
+   $resolver = (Get-DnsClientServerAddress -InterfaceAlias 'Ethernet' -AddressFamily IPv4).ServerAddresses | Select-Object -First 1
+   nslookup -type=A example.com. $resolver
+   ```
+
+3. Run the following lines one at a time. At the prompt from `Read-Host`, enter the IPv4 address you just read. A new `curl.exe` process uses HTTP/1.1 over TCP and reports the HTTP status, peer IP and a display filter for its connection.
+
+   ```powershell
+   $siteIP = Read-Host 'IPv4 address returned for example.com'
+   $format = 'HTTP %{http_code}\nPeer %{remote_ip}\nDisplay filter: ip.addr == %{remote_ip} && tcp.port == %{local_port} && tcp.port == 443\n'
+   curl.exe -4 --http1.1 --resolve "example.com:443:$siteIP" --max-time 20 -sS -o NUL -w $format https://example.com/
+   ```
+
+4. Stop the capture when curl finishes. Save it alongside the earlier captures as `C:\CyberSecuritLab\dns-https-01.pcapng`. Use a new filename on later runs.
+5. In the top **display-filter bar**, first use `dns.qry.name == "example.com"` to record the query and response frames. Compare the chosen address with the peer IP curl printed. Then paste the expression after `Display filter:` from curl into the same bar.
+
+| Observation | Where to find it |
+| --- | --- |
+| DNS answer | Record the DNS response frame and the A record chosen for the test. |
+| TCP connection | Record the frame numbers for the client SYN, server SYN/ACK and client ACK. |
+| TLS negotiation | Record the Client Hello and Server Hello frame numbers on that connection. |
+| HTTP result | Record the status from curl. The packet list shows encrypted application data. A 4xx or 5xx is still a server response. |
+
+If curl reports `000`, keep its accompanying error and identify the last stage visible in the trace. If curl's peer differs from the selected address, check whether a proxy handled the request before attributing the packets to the origin. Save selected fields from the short capture for the case notes.
+
+[curl command reference](https://curl.se/docs/manpage.html) · [Wireshark TLS fields](https://www.wireshark.org/docs/dfref/t/tls.html)
+
 ## Evidence for GitHub
 
 Put raw PCAPs, event-log exports, unedited screenshots, agent keys and installer archives outside the checkout, or in the ignored `private/` directory. Use real observations in the case notes with device aliases. Manually transcribe the few relevant fields or redact a copy of a screenshot before adding it. Commit the case note and [build log](BUILD-LOG.md) in the same milestone update.
