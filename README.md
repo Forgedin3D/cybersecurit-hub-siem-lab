@@ -2,7 +2,7 @@
 
 **Christopher Estrada · CyberSecurit Hub**
 
-I deployed Wazuh on Ubuntu Server and enrolled a Windows 11 workstation. I compared Windows records with Wazuh alerts to investigate a file change, agent reconnection and failed sign-in. I also used Wireshark to follow a Windows web request from its DNS lookup through the HTTPS response.
+I deployed Wazuh on Ubuntu Server and enrolled a Windows 11 workstation. I compared Windows records with Wazuh alerts to investigate a file change, agent reconnection and failed sign-in. I also traced a Windows web request in Wireshark and verified a Chrome security update against Wazuh’s package inventory.
 
 ## Investigations
 
@@ -13,6 +13,7 @@ I deployed Wazuh on Ubuntu Server and enrolled a Windows 11 workstation. I compa
 | [Wired DNS resolution](cases/03-wired-dns.md) | A query and reply in frames `49–50`, compared with Windows `nslookup` | The resolver answered in 12.6247 ms. Both returned IPv4 addresses matched the command output. |
 | [DNS to HTTPS](cases/04-dns-to-https.md) | DNS frames `800–801`, TCP handshake `1041–1043`, TLS hellos `1044` and `1046`, and curl output | The workstation reached a returned IPv4 address, negotiated TLS 1.3 for `example.com` and received HTTP `200`. |
 | [Failed Windows sign-in](cases/05-windows-failed-sign-in.md) | Windows Security event `4625` and the Wazuh alert both carry record ID `1607331` | Rule `60122` detected the attempt. Windows substatus `0xC0000064` identified the nonexistent account. A follow-up search in both sources found the same failure and no successful sign-in for the test name in the 15-minute window. |
+| [Critical Chrome update](cases/06-chrome-vulnerability-triage.md) | Before-and-after Chrome versions, a scheduled Syscollector scan and a follow-up vulnerability lookup | Wazuh picked up build `158.0.8127.89` after the update from `158.0.8127.37`. The Critical finding for `CVE-2026-134401` cleared on the workstation. |
 
 ## Lab environment
 
