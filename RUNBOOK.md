@@ -197,7 +197,7 @@ If the local query is empty, check the `Logon` audit result, the command’s err
 
 The original dashboard query selected event `4625`, which excluded successful logons from the result. To investigate what followed, search the Windows Security log and the Wazuh alert index for both outcomes. Use the original test account and the same workstation throughout.
 
-1. Open **Threat Hunting → Events** for `WIN-LAB`. Set both ends of the time picker to **Absolute**, November 28, 2026, **10:25:00 AM to 10:40:00 AM Phoenix time** (`17:25:00–17:40:00 UTC`). Replace the previous search. Clear any active filter for authentication failures, rule `60122` or event `4625`. Apply this DQL query.
+1. Open **Threat Hunting → Events** for `WIN-LAB`. Set both ends of the time picker to **Absolute**, November 28, 2026, **10:25:00 AM to 10:40:00 AM Phoenix time** (`17:25:00–17:40:00 UTC`). If the rule or **Document Details** panel is open, dismiss it using the × in its upper-right corner. In the filter row directly below the search bar, click the small × on **Authentication failure**. Also remove any filter restricted to rule `60122` or event `4625`. Keep the agent filter. Replace the search text with the following DQL query and press Enter.
 
    ```text
    agent.id:"001" AND data.win.eventdata.targetUserName:"SIEMLab-NoUser" AND (data.win.system.eventID:"4624" OR data.win.system.eventID:"4625")
@@ -211,7 +211,7 @@ The original dashboard query selected event `4625`, which excluded successful lo
    Get-WinEvent -LogName Security -FilterXPath "*[System[(EventID=4624 or EventID=4625) and TimeCreated[@SystemTime >= '2026-11-28T17:25:00.000Z' and @SystemTime <= '2026-11-28T17:40:00.000Z']] and EventData[Data[@Name='TargetUserName']='SIEMLab-NoUser']]" | Sort-Object TimeCreated | Format-Table TimeCreated,Id,RecordId -AutoSize
    ```
 
-4. Look for the known `4625`, record `1607331`, in each source. Record how many matching `4625` and `4624` records each source returned. For any `4624` after that failure, check the target domain, logon type and event time before attributing the session to the same account. If Windows has the original failure and no later matching `4624`, the finding is limited to that account, workstation and interval. If the known record is missing, check the dates, active filters and Security log retention. Preserve errors or differences between sources as observations.
+4. Look for the known `4625`, record `1607331`, in each source. Record how many matching `4625` and `4624` records each source returned. For any `4624` after that failure, check the target domain, logon type and event time before attributing the session to the same account. If Windows has the original failure and no later matching `4624`, the finding is limited to that account, workstation and interval. If the known record is missing, check the dates, active filters and Security log retention. Preserve errors or differences between sources as observations. Record the investigation outcome in the case note. The indexed event is the evidence for that decision.
 
 Windows records `4624` when it creates a logon session. Wazuh’s alert index includes events that meet its alerting rules and threshold. A Windows record can therefore have no corresponding Wazuh alert.
 
