@@ -11,6 +11,7 @@ This is the project record. At each milestone, append the result while the evide
 | M3 follow-up · Wired Ethernet DNS | Verified · 2026-11-23 | Frames `49` and `50` matched by transaction ID `0x0002`. Both returned IPv4 addresses matched `nslookup`. [Case note](cases/03-wired-dns.md) |
 | M3 follow-up · DNS to HTTPS | Verified · 2026-11-28 | DNS frames `800–801`, TCP handshake `1041–1043`, TLS 1.3 in frame `1046` and HTTP `200` at the client. [Case note](cases/04-dns-to-https.md) |
 | Case 05 · Windows sign-in investigation | Verified · 2026-11-28 | Windows Security record `1607331` matched the Wazuh alert for agent `001`. The target was an unused account and the alert reported substatus `0xC0000064`. [Case note](cases/05-windows-failed-sign-in.md) |
+| Case 05 follow-up · Subsequent logon search | Procedure ready · 2026-11-29 | [Search both logon outcomes](RUNBOOK.md#check-for-a-successful-logon-after-the-failure) on the same workstation. The Windows and Wazuh counts are pending. |
 
 ## 2026-11-18 · M0 · Project kickoff
 
@@ -246,6 +247,10 @@ In **Threat Hunting → Events → Document Details**, the Wazuh alert for `WIN-
 The event recorded an interactive logon attempt (type `2`) with source `::1`. Windows reported status `0xC000006D` and substatus `0xC0000064`, identifying a nonexistent account. Wazuh rule `60122`, level `5`, matched once in the filtered view. The operator’s one deliberate attempt accounts for the alert.
 
 [Verified case note](cases/05-windows-failed-sign-in.md)
+
+## 2026-11-29 · Windows sign-in follow-up prepared
+
+The original dashboard search selected only failed logons. The [follow-up procedure](RUNBOOK.md#check-for-a-successful-logon-after-the-failure) searches both Windows event `4624` and `4625` for the test name on `WIN-LAB`. It uses record `1607331` to check that each source includes the original failure and compares any subsequent activity during the November 28 interval. The five case findings remain verified. The result of the follow-up awaits the workstation and dashboard searches.
 
 ## Entry format
 

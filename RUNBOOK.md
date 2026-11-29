@@ -1,6 +1,6 @@
 # Deployment and investigation guide
 
-**First release** — One Windows endpoint, one Wazuh server and two investigated cases. Budget three working sessions, roughly 4–7 hands-on hours as a planning estimate. Use the [build log](BUILD-LOG.md) at the end of each milestone.
+This guide covers one Windows endpoint, one Ubuntu Wazuh server and [five investigations](README.md#investigations). The first three sessions cover deployment, file monitoring and packet capture. The [build log](BUILD-LOG.md) records the evidence for each milestone.
 
 ## Session 1 · Bring the endpoint online
 
@@ -192,6 +192,30 @@ If curl reports `000`, keep its accompanying error and identify the last stage v
 If the local query is empty, check the `Logon` audit result, the command’s error and the target name in Event Viewer → Windows Logs → Security at the test time. If the local record exists and the dashboard is empty, refresh **Events** with a wider time window. Start with the agent ID and Windows event ID filters and inspect the target account and record number. Then check agent status and Security channel collection if the record still does not appear. The handoff for review is the occurrence time, both record IDs, the target alias, logon type, failure code and Wazuh rule details.
 
 [Microsoft event 4625](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4625) · [Wazuh Windows event channel collection](https://documentation.wazuh.com/current/user-manual/capabilities/log-data-collection/configuration.html)
+
+### Check for a successful logon after the failure
+
+The original dashboard query selected event `4625`, which excluded successful logons from the result. To investigate what followed, search the Windows Security log and the Wazuh alert index for both outcomes. Use the original test account and the same workstation throughout.
+
+1. Open **Threat Hunting → Events** for `WIN-LAB`. Set both ends of the time picker to **Absolute**, November 28, 2026, **10:25:00 AM to 10:40:00 AM Phoenix time** (`17:25:00–17:40:00 UTC`). Replace the previous search. Clear any active filter for authentication failures, rule `60122` or event `4625`. Apply this DQL query.
+
+   ```text
+   agent.id:"001" AND data.win.eventdata.targetUserName:"SIEMLab-NoUser" AND (data.win.system.eventID:"4624" OR data.win.system.eventID:"4625")
+   ```
+
+2. In the matching rows, open **Document Details → Table**. Record the Windows event ID and record ID from `data.win.system.eventID` and `data.win.system.eventRecordID`. Use `data.win.system.systemTime` to order Windows activity. The dashboard time picker applies to the Wazuh alert timestamp.
+
+3. In **Administrator Windows PowerShell on WIN-LAB**, paste the following single command to search the local Security log for the same username, event IDs and UTC interval. The `TimeCreated` column displays local time. This is a read-only check of the original attempt.
+
+   ```powershell
+   Get-WinEvent -LogName Security -FilterXPath "*[System[(EventID=4624 or EventID=4625) and TimeCreated[@SystemTime >= '2026-11-28T17:25:00.000Z' and @SystemTime <= '2026-11-28T17:40:00.000Z']] and EventData[Data[@Name='TargetUserName']='SIEMLab-NoUser']]" | Sort-Object TimeCreated | Format-Table TimeCreated,Id,RecordId -AutoSize
+   ```
+
+4. Look for the known `4625`, record `1607331`, in each source. Record how many matching `4625` and `4624` records each source returned. For any `4624` after that failure, check the target domain, logon type and event time before attributing the session to the same account. If Windows has the original failure and no later matching `4624`, the finding is limited to that account, workstation and interval. If the known record is missing, check the dates, active filters and Security log retention. Preserve errors or differences between sources as observations.
+
+Windows records `4624` when it creates a logon session. Wazuh’s alert index includes events that meet its alerting rules and threshold. A Windows record can therefore have no corresponding Wazuh alert.
+
+[Microsoft event 4624](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4624) · [PowerShell event queries](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-winevent?view=powershell-5.1) · [Wazuh alert thresholds](https://documentation.wazuh.com/current/user-manual/manager/alert-management.html)
 
 ## Evidence for GitHub
 
