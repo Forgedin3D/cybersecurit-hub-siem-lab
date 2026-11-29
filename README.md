@@ -12,7 +12,7 @@ I deployed Wazuh on Ubuntu Server and enrolled a Windows 11 workstation. I compa
 | [Agent reconnection](cases/02-agent-reconnection.md) | TCP frames `113–115`, Windows agent message `4102` and Wazuh rule `554` for a new test file | The agent reconnected and delivered a fresh event after the restart. |
 | [Wired DNS resolution](cases/03-wired-dns.md) | A query and reply in frames `49–50`, compared with Windows `nslookup` | The resolver answered in 12.6247 ms. Both returned IPv4 addresses matched the command output. |
 | [DNS to HTTPS](cases/04-dns-to-https.md) | DNS frames `800–801`, TCP handshake `1041–1043`, TLS hellos `1044` and `1046`, and curl output | The workstation reached a returned IPv4 address, negotiated TLS 1.3 for `example.com` and received HTTP `200`. |
-| [Failed Windows sign-in](cases/05-windows-failed-sign-in.md) | Windows Security event `4625` and the Wazuh alert both carry record ID `1607331` | Rule `60122` detected the controlled interactive attempt. Windows substatus `0xC0000064` identified the nonexistent test account. |
+| [Failed Windows sign-in](cases/05-windows-failed-sign-in.md) | Windows Security event `4625` and the Wazuh alert both carry record ID `1607331` | Rule `60122` detected the attempt. Windows substatus `0xC0000064` identified the nonexistent account. A follow-up search in both sources found the same failure and no successful sign-in for the test name in the 15-minute window. |
 
 ## Lab environment
 

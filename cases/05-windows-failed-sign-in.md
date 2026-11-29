@@ -20,9 +20,14 @@ On November 28, 2026, I checked that the Windows Logon audit policy included `Su
 
 ## Did the test account sign in successfully?
 
-On November 29, I searched the workstation’s Security log for both successful logons (`4624`) and failed logons (`4625`) for `SIEMLab-NoUser` on November 28 from 10:25 to 10:40 AM Phoenix time (17:25–17:40 UTC). The only row was the known failure, record `1607331`. Windows recorded no successful sign-in for that test name on this workstation during the interval.
+I searched for both successful logons (`4624`) and failed logons (`4625`) for `SIEMLab-NoUser` on `WIN-LAB`. In Wazuh Threat Hunting, I removed the **Authentication failure** filter so either event type could appear.
 
-The Wazuh Events view showed the same failed sign-in. Its **Authentication failure** filter was still active, so the dashboard comparison for successful logons is pending.
+| Evidence source | Interval searched (Phoenix time) | Matching failures | Matching successes |
+| --- | --- | --- | --- |
+| Windows Security log | November 28, 2026, 10:25–10:40 AM | 1 | 0 |
+| Wazuh alert index | November 22–29, 2026 (Last 7 days) | 1 | 0 |
+
+The sole Wazuh result was the known failed sign-in, rule `60122`. Its underlying Windows record was `1607331`. The seven-day Wazuh range covered the 15-minute endpoint check. Neither search returned a successful sign-in for the test name during that interval.
 
 ## Analyst disposition
 

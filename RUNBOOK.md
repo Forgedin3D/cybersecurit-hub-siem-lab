@@ -203,7 +203,7 @@ The original dashboard query selected event `4625`, which excluded successful lo
    agent.id:"001" AND data.win.eventdata.targetUserName:"SIEMLab-NoUser" AND (data.win.system.eventID:"4624" OR data.win.system.eventID:"4625")
    ```
 
-2. In the matching rows, open **Document Details → Table**. Record the Windows event ID and record ID from `data.win.system.eventID` and `data.win.system.eventRecordID`. Use `data.win.system.systemTime` to order Windows activity. The dashboard time picker applies to the Wazuh alert timestamp.
+2. In the matching rows, open **Document Details → Table**. Record the Windows event ID and record ID from `data.win.system.eventID` and `data.win.system.eventRecordID`. Use `data.win.system.systemTime` to order Windows activity. The dashboard time picker applies to the Wazuh alert timestamp. If a wider Wazuh search contains the entire endpoint interval and its only result is the known failure, that also answers the question for the shorter interval. Record the actual time range used in each source.
 
 3. In **Administrator Windows PowerShell on WIN-LAB**, paste the following single command to search the local Security log for the same username, event IDs and UTC interval. The `TimeCreated` column displays local time. This is a read-only check of the original attempt.
 
