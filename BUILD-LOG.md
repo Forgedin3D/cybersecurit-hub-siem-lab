@@ -12,7 +12,7 @@ This is the project record. At each milestone, append the result while the evide
 | M3 follow-up · DNS to HTTPS | Verified · 2026-11-28 | DNS frames `800–801`, TCP handshake `1041–1043`, TLS 1.3 in frame `1046` and HTTP `200` at the client. [Case note](cases/04-dns-to-https.md) |
 | Case 05 · Windows sign-in investigation | Verified · 2026-11-28 | Windows Security record `1607331` matched the Wazuh alert for agent `001`. The target was an unused account and the alert reported substatus `0xC0000064`. [Case note](cases/05-windows-failed-sign-in.md) |
 | Case 05 follow-up · Subsequent logon search | Verified · 2026-11-29 | The [two searches](RUNBOOK.md#check-for-a-successful-logon-after-the-failure) returned the same failed sign-in and zero successes for the test name. Windows covered 15 minutes and Wazuh covered the surrounding seven days. |
-| Case 06 · Windows vulnerability triage | Affected version confirmed · 2026-11-29 | Wazuh and the running Chrome browser both showed `158.0.8127.37`, below the vendor’s fix for `CVE-2026-134401`. Remediation verification is pending. [Case note](cases/06-chrome-vulnerability-triage.md) |
+| Case 06 · Windows vulnerability triage | Chrome updated · Wazuh verification pending · 2026-11-29 | Chrome updated from `158.0.8127.37` to `158.0.8127.89`. The first Wazuh inventory check after relaunch still showed `CVE-2026-134401` against the previous build. [Case note](cases/06-chrome-vulnerability-triage.md) |
 
 ## 2026-11-18 · M0 · Project kickoff
 
@@ -263,7 +263,7 @@ At this stage, the vulnerability dashboard for `WIN-LAB` showed one Critical fin
 
 ## 2026-11-29 · Chrome vulnerability confirmed on the workstation
 
-Wazuh identified `CVE-2026-134401` in Google Chrome on `WIN-LAB`. The agent’s inventory and the local `chrome://version` check both showed build `158.0.8127.37`. Google’s November 23 advisory lists the fix in Windows Stable builds `158.0.8127.88` and `158.0.8127.89`. The next observations are the running version after update and the refreshed vulnerability inventory.
+Wazuh identified `CVE-2026-134401` in Google Chrome on `WIN-LAB`. The agent’s inventory and the local `chrome://version` check both showed build `158.0.8127.37`. Google’s November 23 advisory lists the fix in Windows Stable builds `158.0.8127.88` and `158.0.8127.89`. After the update and relaunch, About Chrome reported `158.0.8127.89` (64-bit) and up to date. The first dashboard refresh still showed one Critical finding for `CVE-2026-134401` against the old `.37` package. The next check is to verify the new package version in Wazuh and repeat the search for this CVE.
 
 ## Entry format
 
