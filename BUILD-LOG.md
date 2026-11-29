@@ -12,6 +12,7 @@ This is the project record. At each milestone, append the result while the evide
 | M3 follow-up · DNS to HTTPS | Verified · 2026-11-28 | DNS frames `800–801`, TCP handshake `1041–1043`, TLS 1.3 in frame `1046` and HTTP `200` at the client. [Case note](cases/04-dns-to-https.md) |
 | Case 05 · Windows sign-in investigation | Verified · 2026-11-28 | Windows Security record `1607331` matched the Wazuh alert for agent `001`. The target was an unused account and the alert reported substatus `0xC0000064`. [Case note](cases/05-windows-failed-sign-in.md) |
 | Case 05 follow-up · Subsequent logon search | Verified · 2026-11-29 | The [two searches](RUNBOOK.md#check-for-a-successful-logon-after-the-failure) returned the same failed sign-in and zero successes for the test name. Windows covered 15 minutes and Wazuh covered the surrounding seven days. |
+| Case 06 · Windows vulnerability triage | Planned · 2026-11-29 | [Review one inventory finding](RUNBOOK.md#triage-one-windows-vulnerability-finding), check the installed version on Windows and compare it with the vendor’s advisory. |
 
 ## 2026-11-18 · M0 · Project kickoff
 
@@ -255,6 +256,10 @@ The original dashboard search selected only failed logons. The [follow-up proced
 ## 2026-11-29 · Windows and Wazuh follow-up results
 
 The workstation’s Security log returned one failed sign-in (`4625`, record `1607331`, 10:29:14 AM Phoenix time) and zero successful sign-ins (`4624`) for `SIEMLab-NoUser` between 10:25 and 10:40 AM Phoenix time on November 28. The first Wazuh view still had its **Authentication failure** filter. After removing it, the operator searched for both event IDs with the same agent and target name. The November 22–29 view returned one alert, rule `60122`, for the verified failure. The search returned zero successful-logon alerts. The seven-day Wazuh interval included the entire endpoint check.
+
+## 2026-11-29 · Windows vulnerability triage prepared
+
+The vulnerability dashboard for `WIN-LAB` showed one Critical finding. The inventory row will identify its CVE and package. Applicability and remediation are pending the workstation and vendor checks.
 
 ## Entry format
 

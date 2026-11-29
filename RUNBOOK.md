@@ -217,6 +217,17 @@ Windows records `4624` when it creates a logon session. Wazuh’s alert index in
 
 [Microsoft event 4624](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4624) · [PowerShell event queries](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-winevent?view=powershell-5.1) · [Wazuh alert thresholds](https://documentation.wazuh.com/current/user-manual/manager/alert-management.html)
 
+## Triage one Windows vulnerability finding
+
+Determine whether an inventory finding applies to the software installed on `WIN-LAB` and how to verify the vendor’s recommended fix.
+
+1. With `WIN-LAB` (agent `001`) selected, open **Threat intelligence → Vulnerability Detection → Inventory**. Use **Add filter** and set `vulnerability.severity` **is** `Critical`. If the current inventory has no Critical entry, switch the value to `High` and pick one. Open the row and record the CVE ID (`vulnerability.id`), severity, package name (`package.name`) and version Wazuh detected (`package.version`). Record the detection time and the scanner’s version condition if shown.
+2. On the Windows workstation, confirm the exact product and installed version independently. For an application, check its About screen or **Settings → Apps → Installed apps**. For a Windows operating system finding, record the edition and OS build from `winver`. Include the architecture if the advisory distinguishes builds. Record a discrepancy if the local and inventory versions differ.
+3. Read the product vendor’s advisory for that CVE. Compare the affected product and versions with the workstation evidence. Record the vendor link, your assessment of whether the finding applies, the reason for its priority on this workstation and the recommended update or mitigation. If the advisory leaves applicability open, record the specific detail needed to decide.
+4. If a fix is applied, record the new installed version or Windows build. After Wazuh receives a fresh software or OS inventory, look up the same agent, CVE and package with the severity filter cleared. Record whether the finding is still present. The vendor’s fixed version and the refreshed inventory provide the two pieces of evidence for a verified remediation.
+
+[Wazuh vulnerability inventory and events](https://documentation.wazuh.com/current/user-manual/capabilities/vulnerability-detection/how-it-works.html#viewing-vulnerability-data)
+
 ## Evidence for GitHub
 
 Put raw PCAPs, event-log exports, unedited screenshots, agent keys and installer archives outside the checkout, or in the ignored `private/` directory. Use real observations in the case notes with device aliases. Manually transcribe the few relevant fields or redact a copy of a screenshot before adding it. Commit the case note and [build log](BUILD-LOG.md) in the same milestone update.
