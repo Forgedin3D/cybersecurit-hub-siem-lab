@@ -263,7 +263,7 @@ At this stage, the vulnerability dashboard for `WIN-LAB` showed one Critical fin
 
 ## 2026-11-29 · Chrome vulnerability confirmed on the workstation
 
-Wazuh identified `CVE-2026-134401` in Google Chrome on `WIN-LAB`. The agent’s inventory and the local `chrome://version` check both showed build `158.0.8127.37`. Google’s November 23 advisory lists the fix in Windows Stable builds `158.0.8127.88` and `158.0.8127.89`. After the update and relaunch, About Chrome reported `158.0.8127.89` (64-bit) and up to date. The first dashboard refresh still showed one Critical finding for `CVE-2026-134401` against the old `.37` package. The next check is to verify the new package version in Wazuh and repeat the search for this CVE.
+Wazuh identified `CVE-2026-134401` in Google Chrome on `WIN-LAB`. The agent’s inventory and the local `chrome://version` check both showed build `158.0.8127.37`. Google’s November 23 advisory lists the fix in Windows Stable builds `158.0.8127.88` and `158.0.8127.89`. After the update and relaunch, About Chrome reported `158.0.8127.89` (64-bit) and up to date. The first dashboard refresh still showed one Critical finding for `CVE-2026-134401` against the old `.37` package. A separate lookup under **IT Hygiene → Software → Packages** also returned one Chrome row at `158.0.8127.37` for `WIN-LAB`. Verification is pending until the package inventory reflects the new build and the scoped CVE search is repeated.
 
 ## Entry format
 
