@@ -8,7 +8,12 @@ This is the project record. At each milestone, append the result while the evide
 | M1 · SIEM and endpoint | Verified · 2026-11-19 | Dashboard accessible, Windows agent active, UTC observation time and installed versions recorded |
 | M2 · Windows file change | Verified · 2026-11-19 | Rule `550` reported the authorized edit. Both alert SHA-256 values matched PowerShell. [Case note](cases/01-windows-file-integrity.md) |
 | M3 · Network investigation and portfolio summary | Verified · 2026-11-19 | Stream `1`, frames `113`–`115`, agent message `4102` and fresh file alert `554`. Both cases are linked from the README. [Reconnect case](cases/02-agent-reconnection.md) |
-| M3 follow-up · Wired Ethernet DNS | Verified · 2026-11-23 | Frames `49` and `50` matched by transaction ID `0x0002`. Both returned IPv4 addresses matched `nslookup`. |
+| M3 follow-up · Wired Ethernet DNS | Verified · 2026-11-23 | Frames `49` and `50` matched by transaction ID `0x0002`. Both returned IPv4 addresses matched `nslookup`. [Case note](cases/03-wired-dns.md) |
+| M3 follow-up · DNS to HTTPS | Verified · 2026-11-28 | DNS frames `800–801`, TCP handshake `1041–1043`, TLS 1.3 in frame `1046` and HTTP `200` at the client. [Case note](cases/04-dns-to-https.md) |
+| Case 05 · Windows sign-in investigation | Verified · 2026-11-28 | Windows Security record `1607331` matched the Wazuh alert for agent `001`. The target was an unused account and the alert reported substatus `0xC0000064`. [Case note](cases/05-windows-failed-sign-in.md) |
+| Case 05 follow-up · Subsequent logon search | Verified · 2026-11-29 | The [two searches](RUNBOOK.md#check-for-a-successful-logon-after-the-failure) returned the same failed sign-in and zero successes for the test name. Windows covered 15 minutes and Wazuh covered the surrounding seven days. |
+| Case 06 · Windows vulnerability triage | Verified · 2026-11-29 | Chrome updated from `158.0.8127.37` to `158.0.8127.89`. After a scheduled scan, Wazuh showed the patched package version and zero hits for the Critical finding. [Case note](cases/06-chrome-vulnerability-triage.md) |
+| Case 07 · ClamAV ruleset test | Verified · [2026-11-30](#2026-11-30--positive-and-clean-clamav-samples-verified) | Both synthetic logs decoded as `clamd`. `FOUND` matched rule `52502`, level `8`. The `OK` control ended after Phase 2. [Test results](cases/07-clamav-ruleset-test.md#test-inputs-and-observed-results) |
 
 ## 2026-11-18 · M0 · Project kickoff
 
@@ -197,6 +202,78 @@ The reply arrived **12.6247 ms** after the query. Its two IPv4 addresses, `104.2
 
 Windows Explorer listed `dns-example` as a 12 KB Wireshark capture alongside `Watched` and the earlier reconnect capture.
 
+## 2026-11-28 · Portfolio case notes and HTTPS procedure
+
+The README now links a third case note for the November 23 wired DNS test. The case records the two captured frames, the elapsed time and the matching Windows lookup. The [DNS-to-HTTPS procedure](RUNBOOK.md#follow-a-dns-answer-through-https) describes the next test. Verifying HTTPS will require the Windows capture and curl result from that run.
+
+## 2026-11-28 · HTTPS retry after a curl argument error
+
+Both Ethernet captures contained a successful IPv4 lookup for `example.com`. All three replies below had transaction ID `0x0002`, reply code `0` and A records `172.66.147.243` and `104.20.23.154`. The Windows `nslookup` output agreed.
+
+| Local capture label | DNS query → reply frames | Elapsed at the workstation |
+| --- | --- | ---: |
+| `port 443` | 230 → 231 | 10.5968 ms |
+| `port 443` | 1179 → 1180 | 13.0507 ms |
+| `Maybe right` | 492 → 493 | 14.5611 ms |
+
+The PowerShell transcript showed the lines in reverse execution order, with curl first and the variable assignments later. Its `--resolve` argument contained a repeated host and port plus a URL where a numeric IP belonged. At the later interactive prompt the operator entered a hostname. Curl returned error `49`, status `000`, a blank peer and local port `-1`. Both captures had zero TCP packets involving port 443 and either returned IPv4 address.
+
+Frame 615 in `Maybe right` was an IPv6 SYN/ACK from port 443. The Client Hello carried in frames 617–618 named the resolver’s DNS-over-HTTPS hostname. Together the address family and TLS server name identify a separate connection. The [revised procedure](RUNBOOK.md#follow-a-dns-answer-through-https) uses two independent commands and a literal numeric address. TCP, TLS and the HTTP response for `example.com` still await a successful retry.
+
+## 2026-11-28 · DNS-to-HTTPS retry verified
+
+The Windows operator ran the lookup first and passed the returned IPv4 address `172.66.147.243` to curl’s `--resolve` option. Frames `800` and `801` show the query and successful answer for `example.com` (12.9329 ms). Both A records matched Windows `nslookup`.
+
+Curl printed peer `172.66.147.243` and local TCP port `54762`. Its display filter selected 21 of 1,199 packets in the saved Ethernet capture. Frames `1041–1043` established the TCP connection to port `443`. Frame `1044` named `example.com` in the Client Hello, and frame `1046` selected TLS 1.3. Curl reported HTTP `200`. This completes the retry recorded above. [DNS-to-HTTPS case](cases/04-dns-to-https.md)
+
+## 2026-11-28 · Windows sign-in investigation queued
+
+The [lab procedure](RUNBOOK.md#investigate-one-failed-windows-sign-in) is ready. Verification requires a fresh `4625` for an unused local test name and a Wazuh alert with the same Security event record number on `WIN-LAB`. At this planning stage, the endpoint test was pending.
+
+## 2026-11-28 · Windows sign-in alert observed
+
+The Windows operator ran one controlled local sign-in attempt on `WIN-LAB` with the unused name `SIEMLab-NoUser`. Logon auditing already showed `Success and Failure`. The local user check returned `False`, and `runas.exe` returned error `1326`.
+
+| Evidence source | Observation |
+| --- | --- |
+| Windows Security log | The query for event `4625` and target `SIEMLab-NoUser` returned record `1607331`, created November 28 at `10:29:14` Phoenix time (`17:29:14Z`). |
+| Wazuh Threat Hunting dashboard | The 30-minute filter on agent `001`, Windows event `4625` and target `SIEMLab-NoUser` showed one authentication failure. |
+| Wazuh Threat hunting report, page 4 | Rule `60122`, “Logon Failure - Unknown user or bad password”, level `5`, count `1`. |
+
+The observed alert is consistent with the controlled sign-in. The dashboard request inspector shows query statistics, and the PDF summarizes the matching alerts. At this stage, the record number, logon type and failure codes from the individual Wazuh alert were still pending. [Lab procedure](RUNBOOK.md#investigate-one-failed-windows-sign-in)
+
+## 2026-11-28 · Failed Windows sign-in verified
+
+In **Threat Hunting → Events → Document Details**, the Wazuh alert for `WIN-LAB` (`001`) carried Windows Security event `4625`, target `SIEMLab-NoUser` and `data.win.system.eventRecordID` `1607331`. PowerShell returned the same record number for the same target on that workstation. The Windows event time was `2026-11-28T17:29:14.1507109Z`. The alert timestamp was `2026-11-28T17:29:20.036Z`.
+
+The event recorded an interactive logon attempt (type `2`) with source `::1`. Windows reported status `0xC000006D` and substatus `0xC0000064`, identifying a nonexistent account. Wazuh rule `60122`, level `5`, matched once in the filtered view. The operator’s one deliberate attempt accounts for the alert.
+
+[Verified case note](cases/05-windows-failed-sign-in.md)
+
+## 2026-11-29 · Windows sign-in follow-up prepared
+
+The original dashboard search selected only failed logons. The [follow-up procedure](RUNBOOK.md#check-for-a-successful-logon-after-the-failure) searches both Windows event `4624` and `4625` for the test name on `WIN-LAB`. It uses record `1607331` to check that each source includes the original failure and compares any subsequent activity during the November 28 interval. The five case findings remain verified. At the time this procedure was prepared, both searches were pending.
+
+## 2026-11-29 · Windows and Wazuh follow-up results
+
+The workstation’s Security log returned one failed sign-in (`4625`, record `1607331`, 10:29:14 AM Phoenix time) and zero successful sign-ins (`4624`) for `SIEMLab-NoUser` between 10:25 and 10:40 AM Phoenix time on November 28. The first Wazuh view still had its **Authentication failure** filter. After removing it, the operator searched for both event IDs with the same agent and target name. The November 22–29 view returned one alert, rule `60122`, for the verified failure. The search returned zero successful-logon alerts. The seven-day Wazuh interval included the entire endpoint check.
+
+## 2026-11-29 · Windows vulnerability triage prepared
+
+At this stage, the vulnerability dashboard for `WIN-LAB` showed one Critical finding. The CVE, package and local version were still to be checked.
+
+## 2026-11-29 · Chrome vulnerability confirmed on the workstation
+
+Wazuh identified `CVE-2026-134401` in Google Chrome on `WIN-LAB`. The agent’s inventory and the local `chrome://version` check both showed build `158.0.8127.37`. Google’s November 23 advisory lists the fix in Windows Stable builds `158.0.8127.88` and `158.0.8127.89`. After the update and relaunch, About Chrome reported `158.0.8127.89` (64-bit) and up to date. The first dashboard refresh still showed one Critical finding for `CVE-2026-134401` against the old `.37` package. A separate lookup under **IT Hygiene → Software → Packages** also returned one Chrome row at `158.0.8127.37` for `WIN-LAB`. The agent stayed running and logged a completed Syscollector scan at `12:12:04` workstation time. The dashboard then showed zero Critical findings for `WIN-LAB` (previously one), 119 High and 31 Medium. After the scan, the Windows operator confirmed `158.0.8127.89` in **IT Hygiene → Software → Packages** and reported zero hits for the Critical Chrome finding. These checks verified the remediation on this workstation.
+
+## 2026-11-30 · Rule tags reviewed against the Windows sign-in
+
+Reviewed the saved document for [Case 05](cases/05-windows-failed-sign-in.md#attck-and-hipaa-audit-evidence). Rule `60122` carries both ATT&CK `T1531` and the HIPAA audit-controls tag. Record `1607331` supports an expected failed sign-in to a nonexistent test account. The case now states what evidence would be needed to conclude that a legitimate user lost access. Added a separate [manager ruleset exercise](RUNBOOK.md#test-a-simulated-clamav-detection) with positive and clean synthetic inputs. Its expected results come from the versioned ruleset. At this stage, the expected results had been recorded.
+
+## 2026-11-30 · Positive and clean ClamAV samples verified
+
+I ran each synthetic log separately in Wazuh Ruleset Test. Both decoded as `clamd`. The `FOUND` sample returned `Lab.Test` and `/tmp/portfolio-test.txt`, then matched rule `52502` at level `8` with description `ClamAV: Virus detected`. The clean `OK` sample ended after Phase 2. This completes the manager ruleset exercise. [Side-by-side test results](cases/07-clamav-ruleset-test.md)
+
 ## Entry format
 
 Copy these lines under a new dated milestone heading. Use UTC for event and packet times so evidence from both systems can be compared.
@@ -206,4 +283,4 @@ Copy these lines under a new dated milestone heading. Use UTC for event and pack
 - **Evidence** — Link a sanitized note, table or image. Use roles such as `WIN-LAB` and `SIEM-01` for device names.
 - **Conclusion and next action** — Record the analyst's disposition, what remains uncertain and the next check.
 
-When working from a local clone, stage the named milestone files, review `git diff --cached`, commit the result and run `git push origin main`. The commit history provides the revision for each entry.
+Commit milestone evidence to the private portfolio draft branch and update its review pull request. Before publication, review the verified case notes, links and PDF together and sanitize any identifying material in the proposed public changes and their history. The owner decides when to make the project public.
