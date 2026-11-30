@@ -13,6 +13,7 @@ This is the project record. At each milestone, append the result while the evide
 | Case 05 · Windows sign-in investigation | Verified · 2026-11-28 | Windows Security record `1607331` matched the Wazuh alert for agent `001`. The target was an unused account and the alert reported substatus `0xC0000064`. [Case note](cases/05-windows-failed-sign-in.md) |
 | Case 05 follow-up · Subsequent logon search | Verified · 2026-11-29 | The [two searches](RUNBOOK.md#check-for-a-successful-logon-after-the-failure) returned the same failed sign-in and zero successes for the test name. Windows covered 15 minutes and Wazuh covered the surrounding seven days. |
 | Case 06 · Windows vulnerability triage | Verified · 2026-11-29 | Chrome updated from `158.0.8127.37` to `158.0.8127.89`. After a scheduled scan, Wazuh showed the patched package version and zero hits for the Critical finding. [Case note](cases/06-chrome-vulnerability-triage.md) |
+| Case 07 · ClamAV ruleset test | Verified · [2026-11-30](#2026-11-30--positive-and-clean-clamav-samples-verified) | Both synthetic logs decoded as `clamd`. `FOUND` matched rule `52502`, level `8`. The `OK` control ended after Phase 2. [Test results](cases/07-clamav-ruleset-test.md#test-inputs-and-observed-results) |
 
 ## 2026-11-18 · M0 · Project kickoff
 

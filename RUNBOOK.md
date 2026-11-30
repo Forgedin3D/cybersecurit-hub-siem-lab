@@ -1,6 +1,6 @@
 # Deployment and investigation guide
 
-This guide covers one Windows endpoint, one Ubuntu Wazuh server and [five investigations](README.md#investigations). The first three sessions cover deployment, file monitoring and packet capture. The [build log](BUILD-LOG.md) records the evidence for each milestone.
+This guide covers [six investigations and one ruleset test](README.md#investigations) using one Windows endpoint and one Ubuntu Wazuh server. The first three sessions cover deployment, file monitoring and packet capture. The [build log](BUILD-LOG.md) records the evidence for each milestone.
 
 ## Session 1 · Bring the endpoint online
 
