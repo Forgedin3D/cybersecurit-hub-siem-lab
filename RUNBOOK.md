@@ -269,6 +269,8 @@ Compare the results side by side. If the installed rules differ, keep the actual
 
 [Wazuh rules testing](https://documentation.wazuh.com/current/user-manual/ruleset/testing.html) · [Version 4.14.10 ClamAV rules](https://github.com/wazuh/wazuh/blob/v4.14.10/ruleset/rules/0320-clam_av_rules.xml)
 
+The [observed results from November 30](cases/07-clamav-ruleset-test.md) show the fields Wazuh displayed for each input.
+
 ## Evidence for GitHub
 
 Put raw PCAPs, event-log exports, unedited screenshots, agent keys and installer archives outside the checkout, or in the ignored `private/` directory. Use real observations in the case notes with device aliases. Manually transcribe the few relevant fields or redact a copy of a screenshot before adding it. Commit the case note and [build log](BUILD-LOG.md) in the same milestone update.

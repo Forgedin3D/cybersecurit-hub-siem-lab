@@ -267,7 +267,11 @@ Wazuh identified `CVE-2026-134401` in Google Chrome on `WIN-LAB`. The agent’s 
 
 ## 2026-11-30 · Rule tags reviewed against the Windows sign-in
 
-Reviewed the saved document for [Case 05](cases/05-windows-failed-sign-in.md#attck-and-hipaa-audit-evidence). Rule `60122` carries both ATT&CK `T1531` and the HIPAA audit-controls tag. Record `1607331` supports an expected failed sign-in to a nonexistent test account. The case now states what evidence would be needed to conclude that a legitimate user lost access. Added a separate [manager ruleset exercise](RUNBOOK.md#test-a-simulated-clamav-detection) with positive and clean synthetic inputs. Its expected results come from the versioned ruleset. A live test result is pending.
+Reviewed the saved document for [Case 05](cases/05-windows-failed-sign-in.md#attck-and-hipaa-audit-evidence). Rule `60122` carries both ATT&CK `T1531` and the HIPAA audit-controls tag. Record `1607331` supports an expected failed sign-in to a nonexistent test account. The case now states what evidence would be needed to conclude that a legitimate user lost access. Added a separate [manager ruleset exercise](RUNBOOK.md#test-a-simulated-clamav-detection) with positive and clean synthetic inputs. Its expected results come from the versioned ruleset. At this stage, the expected results had been recorded.
+
+## 2026-11-30 · Positive and clean ClamAV samples verified
+
+I ran each synthetic log separately in Wazuh Ruleset Test. Both decoded as `clamd`. The `FOUND` sample returned `Lab.Test` and `/tmp/portfolio-test.txt`, then matched rule `52502` at level `8` with description `ClamAV: Virus detected`. The clean `OK` sample ended after Phase 2. This completes the manager ruleset exercise. [Side-by-side test results](cases/07-clamav-ruleset-test.md)
 
 ## Entry format
 

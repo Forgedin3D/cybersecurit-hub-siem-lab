@@ -16,6 +16,7 @@ For alert triage, start with the [failed Windows sign-in](cases/05-windows-faile
 | [DNS to HTTPS](cases/04-dns-to-https.md) | DNS frames `800–801`, TCP handshake `1041–1043`, TLS hellos `1044` and `1046`, and curl output | The workstation reached a returned IPv4 address, negotiated TLS 1.3 for `example.com` and received HTTP `200`. |
 | [Failed Windows sign-in](cases/05-windows-failed-sign-in.md) | Windows Security event `4625` and the Wazuh alert both carry record ID `1607331` | Rule `60122` detected the attempt. Windows substatus `0xC0000064` identified the nonexistent account. A follow-up search in both sources found the same failure and no successful sign-in for the test name in the 15-minute window. |
 | [Critical Chrome update](cases/06-chrome-vulnerability-triage.md) | Before-and-after Chrome versions, a scheduled Syscollector scan and a follow-up vulnerability lookup | Wazuh picked up build `158.0.8127.89` after the update from `158.0.8127.37`. The Critical finding for `CVE-2026-134401` cleared on the workstation. |
+| [ClamAV detection rule test](cases/07-clamav-ruleset-test.md) | Two synthetic records from the same `clamd` process, tested separately in Wazuh | Both inputs decoded. The `FOUND` line matched rule `52502` at level `8`. The clean `OK` control ended after Phase 2. |
 
 ## Lab environment
 
