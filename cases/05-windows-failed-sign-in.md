@@ -33,4 +33,10 @@ The sole Wazuh result was the known failed sign-in, rule `60122`. Its underlying
 
 The shared record number in the same workstation’s Security channel ties the alert to the local event. The Wazuh rule description allows for either an unknown user or a bad password. Windows’ more specific substatus identifies the unknown user, which agrees with the local account check. I documented the sign-in as an expected authentication failure from the controlled lab test.
 
+## ATT&CK and HIPAA audit evidence
+
+Wazuh attached MITRE ATT&CK technique `T1531` (Account Access Removal, tactic Impact) to rule `60122`. The Windows account check showed that the test name did not exist before the attempt. The record documents a failed sign-in. To substantiate access removal, I would look for a change that interrupted a legitimate user’s access, such as an existing account being disabled. [MITRE technique T1531](https://attack.mitre.org/techniques/T1531/)
+
+The same alert carries the Wazuh rule tag `164.312.b`. The HIPAA Security Rule’s audit-controls provision addresses recording and examining activity in systems that contain or use electronic protected health information. In this lab, the timestamp, target test account, outcome and shared Windows record ID let a reviewer repeat the investigation. This is a synthetic example of audit evidence. An assessment of a healthcare organization would also need its system scope and evidence of how staff review activity. [45 CFR § 164.312(b)](https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-C/section-164.312#p-164.312(b))
+
 [Test procedure](../RUNBOOK.md#investigate-one-failed-windows-sign-in) · [Build log](../BUILD-LOG.md#2026-11-28--failed-windows-sign-in-verified) · [Microsoft event 4625 reference](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4625)

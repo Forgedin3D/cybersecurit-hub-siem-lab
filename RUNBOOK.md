@@ -217,6 +217,20 @@ Windows records `4624` when it creates a logon session. Wazuh’s alert index in
 
 [Microsoft event 4624](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4624) · [PowerShell event queries](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-winevent?view=powershell-5.1) · [Wazuh alert thresholds](https://documentation.wazuh.com/current/user-manual/manager/alert-management.html)
 
+### Review the ATT&CK and HIPAA fields
+
+1. In **Threat intelligence → MITRE ATT&CK → Events**, select `WIN-LAB`. Set an absolute time range of **November 28, 2026, 10:25–10:40 AM** in the Phoenix time zone (17:25–17:40 UTC).
+2. Enter the following query. Open the matching document and compare its rule labels with the Windows record.
+
+   ```text
+   agent.id:"001" AND rule.id:"60122" AND data.win.system.eventRecordID:"1607331"
+   ```
+
+3. Read `rule.mitre.id`, `rule.mitre.technique`, `data.win.eventdata.targetUserName` and `data.win.eventdata.subStatus`. Write one sentence about what Windows recorded and one about the evidence needed to substantiate the mapped technique.
+4. Read `rule.hipaa` in the same document. To see it through the compliance view, open **Security operations → HIPAA**, keep the same agent and time range, and use **Controls** to locate the audit-controls entry. The original event remains available in Threat Hunting. Record the source, account, outcome and review decision using only the lab’s synthetic identity.
+
+[Case 05 interpretation](cases/05-windows-failed-sign-in.md#attck-and-hipaa-audit-evidence) · [Wazuh ATT&CK views](https://documentation.wazuh.com/current/user-manual/ruleset/mitre.html)
+
 ## Triage one Windows vulnerability finding
 
 Determine whether an inventory finding applies to the software installed on `WIN-LAB` and how to verify the vendor’s recommended fix.
@@ -229,6 +243,31 @@ Determine whether an inventory finding applies to the software installed on `WIN
 For a Windows application update, check the selected agent under **Security operations → IT Hygiene → Software → Packages**. If it still shows the old version, keep the agent connected through its next scheduled Syscollector scan. The default interval between scans is one hour. If the scan picks up the package change, a **Solved** event can provide additional evidence. [Syscollector interval and startup scan](https://documentation.wazuh.com/current/user-manual/reference/ossec-conf/wodle-syscollector.html#interval) · [Vulnerability alert generation](https://documentation.wazuh.com/current/user-manual/capabilities/vulnerability-detection/how-it-works.html#alert-generation)
 
 For an immediate inventory check on the lab workstation, `Restart-Service -Name WazuhSvc` in an elevated local Windows PowerShell session starts a scan when `scan_on_start` is enabled (the default). If Wazuh first detects the package change at startup, the inventory can clear without a **Solved** event. Use the refreshed package version and the exact CVE search to verify the outcome. [Wazuh vulnerability inventory and events](https://documentation.wazuh.com/current/user-manual/capabilities/vulnerability-detection/how-it-works.html#viewing-vulnerability-data)
+
+## Test a simulated ClamAV detection
+
+This exercise tests how the manager interprets two lines of synthetic antivirus telemetry. It can be run from the existing dashboard without installing ClamAV. The two lines below are inputs for **Server management → Ruleset Test**. Paste one line into the test box, run the test, and record the output before trying the next line.
+
+**Positive sample**
+
+```text
+Nov 30 09:01:01 lab-endpoint clamd[4242]: /tmp/portfolio-test.txt: Lab.Test(00000000000000000000000000000000:1) FOUND
+```
+
+**Clean control**
+
+```text
+Nov 30 09:01:02 lab-endpoint clamd[4242]: /tmp/portfolio-test.txt: OK
+```
+
+| Record for each test | Expected from Wazuh 4.14.10’s stock rules |
+| --- | --- |
+| Phase 2 decoder and any extracted fields | Both inputs identify the `clamd` program. The positive sample also provides the test path and signature name. |
+| Phase 3 rule ID, level and description, if shown | The positive sample should match rule `52502`, level `8`. The clean sample should produce zero matches for that detection rule. Record any grouping rule or empty result as displayed. |
+
+Compare the results side by side. If the installed rules differ, keep the actual output and investigate the difference. The test covers decoding and rule selection. Demonstrating live antivirus detection would also require an endpoint scanner event and the matching event received by the manager.
+
+[Wazuh rules testing](https://documentation.wazuh.com/current/user-manual/ruleset/testing.html) · [Version 4.14.10 ClamAV rules](https://github.com/wazuh/wazuh/blob/v4.14.10/ruleset/rules/0320-clam_av_rules.xml)
 
 ## Evidence for GitHub
 

@@ -6,6 +6,8 @@ I deployed Wazuh on Ubuntu Server and enrolled a Windows 11 workstation. I compa
 
 ## Investigations
 
+For alert triage, start with the [failed Windows sign-in](cases/05-windows-failed-sign-in.md). For vulnerability management, the [Chrome case](cases/06-chrome-vulnerability-triage.md) shows how I verified the update on the workstation and in Wazuh.
+
 | Case | Evidence | Finding |
 | --- | --- | --- |
 | [Windows file integrity](cases/01-windows-file-integrity.md) | PowerShell SHA-256 digests before and after an edit, compared with Wazuh rule `550` | Both digests matched the alert. The file grew from 12 to 24 bytes after the authorized append. |

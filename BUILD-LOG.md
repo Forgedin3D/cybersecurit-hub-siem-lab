@@ -265,6 +265,10 @@ At this stage, the vulnerability dashboard for `WIN-LAB` showed one Critical fin
 
 Wazuh identified `CVE-2026-134401` in Google Chrome on `WIN-LAB`. The agent’s inventory and the local `chrome://version` check both showed build `158.0.8127.37`. Google’s November 23 advisory lists the fix in Windows Stable builds `158.0.8127.88` and `158.0.8127.89`. After the update and relaunch, About Chrome reported `158.0.8127.89` (64-bit) and up to date. The first dashboard refresh still showed one Critical finding for `CVE-2026-134401` against the old `.37` package. A separate lookup under **IT Hygiene → Software → Packages** also returned one Chrome row at `158.0.8127.37` for `WIN-LAB`. The agent stayed running and logged a completed Syscollector scan at `12:12:04` workstation time. The dashboard then showed zero Critical findings for `WIN-LAB` (previously one), 119 High and 31 Medium. After the scan, the Windows operator confirmed `158.0.8127.89` in **IT Hygiene → Software → Packages** and reported zero hits for the Critical Chrome finding. These checks verified the remediation on this workstation.
 
+## 2026-11-30 · Rule tags reviewed against the Windows sign-in
+
+Reviewed the saved document for [Case 05](cases/05-windows-failed-sign-in.md#attck-and-hipaa-audit-evidence). Rule `60122` carries both ATT&CK `T1531` and the HIPAA audit-controls tag. Record `1607331` supports an expected failed sign-in to a nonexistent test account. The case now states what evidence would be needed to conclude that a legitimate user lost access. Added a separate [manager ruleset exercise](RUNBOOK.md#test-a-simulated-clamav-detection) with positive and clean synthetic inputs. Its expected results come from the versioned ruleset. A live test result is pending.
+
 ## Entry format
 
 Copy these lines under a new dated milestone heading. Use UTC for event and packet times so evidence from both systems can be compared.
