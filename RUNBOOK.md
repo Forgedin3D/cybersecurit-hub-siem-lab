@@ -1,6 +1,6 @@
 # Deployment and investigation guide
 
-This guide covers [six investigations and one ruleset test](README.md#investigations) using one Windows endpoint and one Ubuntu Wazuh server. The first three sessions cover deployment, file monitoring and packet capture. The [build log](BUILD-LOG.md) records the evidence for each milestone.
+This guide covers [seven investigations and one ruleset test](README.md#investigations) using one Windows endpoint and one Ubuntu Wazuh server. The first three sessions cover deployment, file monitoring and packet capture. The [build log](BUILD-LOG.md) records the evidence for each milestone.
 
 ## Session 1 · Bring the endpoint online
 
@@ -270,6 +270,10 @@ Compare the results side by side. If the installed rules differ, keep the actual
 [Wazuh rules testing](https://documentation.wazuh.com/current/user-manual/ruleset/testing.html) · [Version 4.14.10 ClamAV rules](https://github.com/wazuh/wazuh/blob/v4.14.10/ruleset/rules/0320-clam_av_rules.xml)
 
 The [observed results from November 30](cases/07-clamav-ruleset-test.md) show the fields Wazuh displayed for each input.
+
+## Trace a Remote ID loss alert
+
+In **Threat Hunting → Events**, select the capture window and search `agent.id:"001" AND rule.id:"100810"`. Match the alert’s `data.rid_event_id` to `rid_event_id` in the Windows bridge’s JSONL file. Check the packet count of the other slot around the loss, then look for `slot_returned` after power was restored. The Windows file also records `rescan` and `scan_end` for the control runs. [Case 08 results](cases/08-rid01-wazuh-source-continuity.md)
 
 ## Evidence for GitHub
 
