@@ -17,6 +17,7 @@ For alert triage, start with the [failed Windows sign-in](cases/05-windows-faile
 | [Failed Windows sign-in](cases/05-windows-failed-sign-in.md) | Windows Security event `4625` and the Wazuh alert both carry record ID `1607331` | Rule `60122` detected the attempt. Windows substatus `0xC0000064` identified the nonexistent account. A follow-up search in both sources found the same failure and no successful sign-in for the test name in the 15-minute window. |
 | [Critical Chrome update](cases/06-chrome-vulnerability-triage.md) | Before-and-after Chrome versions, a scheduled Syscollector scan and a follow-up vulnerability lookup | Wazuh picked up build `158.0.8127.89` after the update from `158.0.8127.37`. The Critical finding for `CVE-2026-134401` cleared on the workstation. |
 | [ClamAV detection rule test](cases/07-clamav-ruleset-test.md) | Two synthetic records from the same `clamd` process, tested separately in Wazuh | Both inputs decoded. The `FOUND` line matched rule `52502` at level `8`. The clean `OK` control ended after Phase 2. |
+| [RID-01 source continuity](cases/08-rid01-wazuh-source-continuity.md) | RID-01 receiver records and a Wazuh alert matched by event ID | Disconnecting the ESP32 beacon produced one level 5 alert while the Ruko kept updating. The beacon returned to its original slot, and two rescans produced zero additional loss alerts. |
 
 ## Lab environment
 

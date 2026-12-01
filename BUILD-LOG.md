@@ -14,6 +14,7 @@ This is the project record. At each milestone, append the result while the evide
 | Case 05 follow-up · Subsequent logon search | Verified · 2026-11-29 | The [two searches](RUNBOOK.md#check-for-a-successful-logon-after-the-failure) returned the same failed sign-in and zero successes for the test name. Windows covered 15 minutes and Wazuh covered the surrounding seven days. |
 | Case 06 · Windows vulnerability triage | Verified · 2026-11-29 | Chrome updated from `158.0.8127.37` to `158.0.8127.89`. After a scheduled scan, Wazuh showed the patched package version and zero hits for the Critical finding. [Case note](cases/06-chrome-vulnerability-triage.md) |
 | Case 07 · ClamAV ruleset test | Verified · [2026-11-30](#2026-11-30--positive-and-clean-clamav-samples-verified) | Both synthetic logs decoded as `clamd`. `FOUND` matched rule `52502`, level `8`. The `OK` control ended after Phase 2. [Test results](cases/07-clamav-ruleset-test.md#test-inputs-and-observed-results) |
+| Case 08 · RID-01 source continuity | Verified · 2026-12-01 | An ESP32 power interruption produced one loss alert under rule `100810` while the Ruko remained active. [Case note](cases/08-rid01-wazuh-source-continuity.md) |
 
 ## 2026-11-18 · M0 · Project kickoff
 
@@ -273,6 +274,10 @@ Reviewed the saved document for [Case 05](cases/05-windows-failed-sign-in.md#att
 ## 2026-11-30 · Positive and clean ClamAV samples verified
 
 I ran each synthetic log separately in Wazuh Ruleset Test. Both decoded as `clamd`. The `FOUND` sample returned `Lab.Test` and `/tmp/portfolio-test.txt`, then matched rule `52502` at level `8` with description `ClamAV: Virus detected`. The clean `OK` sample ended after Phase 2. This completes the manager ruleset exercise. [Side-by-side test results](cases/07-clamav-ruleset-test.md)
+
+## 2026-12-01 · RID-01 source continuity verified
+
+The Windows bridge recorded T02 as LOST at 21:34:05.153 UTC. Wazuh timestamped the matching level 5 alert at 21:34:07.206 UTC. The bridge event ID, scan session, slot and packet count agreed in both records. After power was restored, T02 returned to ACTIVE at 341 packets. Two rescans and the final stop produced zero additional loss alerts. [Bench evidence](cases/08-rid01-wazuh-source-continuity.md#bench-evidence)
 
 ## Entry format
 
